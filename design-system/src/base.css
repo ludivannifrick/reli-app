@@ -18,11 +18,8 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 strong, b { font-weight: var(--font-weight-bold); }
 
-/* Titles: Fraunces at 22px or more. Smaller titles (cards, labels) stay in DM Sans bold. */
-h1, h2, .r-heading {
-  margin: 0; font-family: var(--font-family-display); font-weight: var(--font-weight-display);
-  line-height: var(--font-line-height-tight); font-variation-settings: 'opsz' 72;
-}
+/* Screen and section titles. */
+h1, h2, .r-heading { margin: 0; font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight); letter-spacing: -0.01em; }
 h1 { font-size: var(--font-size-display); }
 h2 { font-size: var(--font-size-title); }
 /* An accent word inside a title goes in italic: "Mi <em>videoteca</em>". */

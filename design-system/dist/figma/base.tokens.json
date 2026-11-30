@@ -36,11 +36,6 @@
       "bold": {
         "$type": "number",
         "$value": 700
-      },
-      "display": {
-        "$type": "number",
-        "$value": 600,
-        "$description": "Fraunces titles only."
       }
     },
     "line-height": {

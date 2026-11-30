@@ -1,10 +1,8 @@
 /* Generated from tokens/tokens.json. Do not edit by hand: run `npm run tokens`. */
 :root, [data-theme="light"] {
-  --font-family-base: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-family-display: 'Fraunces', Georgia, serif;
+  --font-family-base: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-weight-regular: 400;
   --font-weight-bold: 700;
-  --font-weight-display: 600;
   --font-size-caption: 13px;
   --font-size-small: 14px;
   --font-size-body: 16px;

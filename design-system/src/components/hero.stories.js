@@ -16,7 +16,7 @@ export default {
       description: {
         component: `Bloque de bienvenida, arriba de la pantalla de inicio.
 
-**Título** en Fraunces 600 con una palabra de acento en itálica y en color primario. Solo en \`h1\`: es texto grande, donde alcanza un contraste de 3:1.
+**Título** en Rubik bold con una palabra de acento en itálica y en color primario. Solo en \`h1\`: es texto grande, donde alcanza un contraste de 3:1.
 
 **Aros:** la clase \`.r-rings\` dibuja dos aros translúcidos en la esquina, con los colores de borde y superficie hundida del tema. Son decorativos y no tapan el texto.
 
