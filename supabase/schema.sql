@@ -1,30 +1,54 @@
--- Reli: esquema inicial para Supabase.
--- Pegar entero en Supabase > SQL Editor > New query > Run (una sola vez).
+-- Reli: esquema de la base para Supabase.
+-- Pegar entero en Supabase > SQL Editor > New query > Run.
 --
--- Reglas:
---   * Nadie se registra sin un código de invitación válido.
---   * Excepción: la PRIMERA persona que se registra (Lu) entra sin código.
---   * Cada usuario puede generar hasta 3 invitaciones (de un solo uso).
---   * Quien entra con tu código queda como tu amigo (en los dos sentidos).
+-- Cómo funciona el alta (ver supabase/README.md para la configuración):
+--   * El registro abierto está apagado en Supabase: nadie se crea una cuenta solo.
+--   * La primera cuenta (Lu) se crea a mano desde el panel y no necesita invitación.
+--   * Cada persona puede tener hasta 3 invitaciones activas (pendientes o aceptadas).
+--     Cancelar una pendiente libera el lugar.
+--   * Invitar = la función send-invite manda un mail con un link. Ese link crea
+--     la cuenta (auth user) y, al aceptarlo, inviter e invitado quedan como amigos.
+--   * Además, cualquiera puede pedirle amistad a otra persona que ya esté en Reli
+--     (buscándola por su usuario).
 
--- ---------- tablas ----------
+-- Si ya corriste la versión anterior de este archivo (con la tabla "entries"
+-- que guardaba el título), descomentá estas líneas una vez para empezar limpio:
+-- drop table if exists public.recommendations, public.entries, public.friendships,
+--   public.invites, public.profiles cascade;
+
+create extension if not exists citext;
+
+-- ============================================================
+-- Tablas
+-- ============================================================
+
+-- Una fila por persona. Se crea sola cuando se crea el auth user.
 create table if not exists public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
-  name        text not null default '',
-  emoji       text not null default '🙂',
-  country     text not null default 'Argentina',
+  username    citext unique check (username ~ '^[a-z0-9_]{3,20}$'),
+  name        text not null default '' check (char_length(name) <= 40),
+  emoji       text not null default '🍿' check (char_length(emoji) <= 8),
+  reli_item   text not null default 'popcorn' check (reli_item in ('popcorn', 'mate', 'soda')),
+  country     char(2) not null default 'AR' check (country ~ '^[A-Z]{2}$'),
+  language    text not null default 'es' check (language in ('es', 'en')),
   invited_by  uuid references public.profiles(id) on delete set null,
   created_at  timestamptz not null default now()
 );
 
+-- Invitaciones por mail. Ocupan lugar mientras están pendientes o aceptadas.
 create table if not exists public.invites (
-  code        text primary key,
-  created_by  uuid not null references public.profiles(id) on delete cascade,
-  used_by     uuid references public.profiles(id) on delete set null,
-  used_at     timestamptz,
-  created_at  timestamptz not null default now()
+  id           uuid primary key default gen_random_uuid(),
+  created_by   uuid not null references public.profiles(id) on delete cascade,
+  email        citext not null,
+  status       text not null default 'pending' check (status in ('pending', 'accepted', 'cancelled')),
+  invitee_id   uuid references public.profiles(id) on delete set null,
+  created_at   timestamptz not null default now(),
+  accepted_at  timestamptz
 );
+create unique index if not exists invites_one_pending_per_email
+  on public.invites (email) where status = 'pending';
 
+-- Amistad guardada en los dos sentidos (A,B) y (B,A).
 create table if not exists public.friendships (
   user_id     uuid not null references public.profiles(id) on delete cascade,
   friend_id   uuid not null references public.profiles(id) on delete cascade,
@@ -33,104 +57,76 @@ create table if not exists public.friendships (
   check (user_id <> friend_id)
 );
 
--- Lo que cada uno marcó de una serie/peli (tmdb_id + tipo identifica el título).
-create table if not exists public.entries (
-  user_id     uuid not null references public.profiles(id) on delete cascade,
-  tmdb_id     integer not null,
-  media_type  text not null check (media_type in ('tv', 'movie')),
-  title       text not null,
-  poster_path text,
-  status      text check (status in ('quiero', 'viendo', 'vista')),
-  rating      smallint check (rating between 1 and 5),
-  season      smallint,
-  episode     smallint,
-  platform    text,
-  country     text,
-  comment     text,
-  updated_at  timestamptz not null default now(),
-  primary key (user_id, tmdb_id, media_type)
+create table if not exists public.friend_requests (
+  from_user   uuid not null references public.profiles(id) on delete cascade,
+  to_user     uuid not null references public.profiles(id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (from_user, to_user),
+  check (from_user <> to_user)
 );
 
+-- Caché compartida de títulos (TMDB + puntajes de IMDb y Rotten Tomatoes).
+-- La escribe solo el servidor (con las API keys); todos la leen.
+-- Así cada serie se busca una vez y no gastamos los límites gratis de las APIs.
+create table if not exists public.titles (
+  media_type            text not null check (media_type in ('tv', 'movie')),
+  tmdb_id               integer not null,
+  title_es              text,
+  title_en              text,
+  original_title        text,
+  year                  smallint,
+  poster_path           text,
+  genre_ids             integer[] not null default '{}',
+  seasons               jsonb,        -- {"1": 10, "2": 8}: episodios por temporada
+  imdb_id               text,
+  imdb_rating           numeric(3, 1),
+  rt_score              smallint check (rt_score between 0 and 100),
+  ratings_fetched_at    timestamptz,
+  providers             jsonb,        -- {"AR": {"flatrate": [...]}, "ES": {...}}
+  providers_fetched_at  timestamptz,
+  updated_at            timestamptz not null default now(),
+  primary key (media_type, tmdb_id)
+);
+
+-- Lo que cada persona marcó de un título: estado, por dónde va, qué le pareció.
+create table if not exists public.entries (
+  user_id          uuid not null references public.profiles(id) on delete cascade,
+  media_type       text not null,
+  tmdb_id          integer not null,
+  status           text not null default 'want' check (status in ('want', 'watching', 'watched', 'dropped')),
+  rating           smallint check (rating between 1 and 5),
+  season           smallint check (season >= 0),
+  episode          smallint check (episode >= 0),
+  watched_on       text check (char_length(watched_on) <= 40),   -- "La vi en": plataforma
+  watched_country  char(2) check (watched_country ~ '^[A-Z]{2}$'), -- "La vi en": país
+  comment          text check (char_length(comment) <= 2000),
+  is_private       boolean not null default false,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now(),
+  primary key (user_id, media_type, tmdb_id),
+  foreign key (media_type, tmdb_id) references public.titles (media_type, tmdb_id)
+);
+create index if not exists entries_feed on public.entries (updated_at desc);
+
+-- "Mirá esta": recomendaciones entre amigos.
 create table if not exists public.recommendations (
   id          bigint generated always as identity primary key,
   from_user   uuid not null references public.profiles(id) on delete cascade,
   to_user     uuid not null references public.profiles(id) on delete cascade,
+  media_type  text not null,
   tmdb_id     integer not null,
-  media_type  text not null check (media_type in ('tv', 'movie')),
-  title       text not null,
-  note        text,
-  created_at  timestamptz not null default now()
+  note        text check (char_length(note) <= 500),
+  seen_at     timestamptz,
+  created_at  timestamptz not null default now(),
+  unique (from_user, to_user, media_type, tmdb_id),
+  foreign key (media_type, tmdb_id) references public.titles (media_type, tmdb_id)
 );
+create index if not exists recommendations_inbox on public.recommendations (to_user, created_at desc);
 
--- ---------- alta de usuario: exige invitación ----------
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_code    text := upper(trim(coalesce(new.raw_user_meta_data->>'invite_code', '')));
-  v_inviter uuid;
-begin
-  if exists (select 1 from public.profiles) then
-    select created_by into v_inviter
-      from public.invites
-     where code = v_code and used_by is null
-     for update;
-    if v_inviter is null then
-      raise exception 'Código de invitación inválido o ya usado';
-    end if;
-  end if;
+-- ============================================================
+-- Funciones internas
+-- ============================================================
 
-  insert into public.profiles (id, name, emoji, invited_by)
-  values (
-    new.id,
-    coalesce(nullif(new.raw_user_meta_data->>'name', ''), split_part(new.email, '@', 1)),
-    coalesce(nullif(new.raw_user_meta_data->>'emoji', ''), '🙂'),
-    v_inviter
-  );
-
-  if v_inviter is not null then
-    update public.invites set used_by = new.id, used_at = now() where code = v_code;
-    insert into public.friendships (user_id, friend_id) values (v_inviter, new.id), (new.id, v_inviter)
-      on conflict do nothing;
-  end if;
-  return new;
-end;
-$$;
-
-drop trigger if exists on_auth_user_created on auth.users;
-create trigger on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
-
--- ---------- crear invitación (máximo 3 por persona) ----------
-create or replace function public.create_invite()
-returns text
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_code text;
-begin
-  if auth.uid() is null then
-    raise exception 'Tenés que iniciar sesión';
-  end if;
-  if (select count(*) from public.invites where created_by = auth.uid()) >= 3 then
-    raise exception 'Ya usaste tus 3 invitaciones';
-  end if;
-  v_code := upper(substr(md5(gen_random_uuid()::text), 1, 8));
-  insert into public.invites (code, created_by) values (v_code, auth.uid());
-  return v_code;
-end;
-$$;
-
-revoke all on function public.create_invite() from public, anon;
-grant execute on function public.create_invite() to authenticated;
-
--- ¿Es mi amigo? (lo usan las reglas de abajo)
 create or replace function public.is_friend(other uuid)
 returns boolean
 language sql
@@ -141,43 +137,311 @@ as $$
   select exists (select 1 from public.friendships where user_id = auth.uid() and friend_id = other);
 $$;
 
--- ---------- reglas de acceso (RLS) ----------
-alter table public.profiles        enable row level security;
-alter table public.invites         enable row level security;
-alter table public.friendships     enable row level security;
-alter table public.entries         enable row level security;
-alter table public.recommendations enable row level security;
+create or replace function public.make_friends(a uuid, b uuid)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.friendships (user_id, friend_id) values (a, b), (b, a) on conflict do nothing;
+  delete from public.friend_requests
+   where (from_user = a and to_user = b) or (from_user = b and to_user = a);
+$$;
+revoke all on function public.make_friends(uuid, uuid) from public, anon, authenticated;
 
--- Perfiles: veo el mío y el de mis amigos; edito solo el mío.
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists entries_touch on public.entries;
+create trigger entries_touch before update on public.entries
+  for each row execute function public.touch_updated_at();
+
+-- ============================================================
+-- Alta de usuario: solo con invitación
+-- ============================================================
+
+-- Corre cuando se crea un auth user (la invitación por mail lo crea).
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_invite  public.invites;
+begin
+  if exists (select 1 from public.profiles) then
+    select * into v_invite
+      from public.invites
+     where id = nullif(new.raw_user_meta_data->>'invite_id', '')::uuid
+       and email = new.email
+       and status = 'pending'
+       and invitee_id is null
+     for update;
+    if v_invite.id is null then
+      raise exception 'Reli: invitation required';
+    end if;
+  end if;
+
+  insert into public.profiles (id, name, invited_by)
+  values (new.id, split_part(new.email, '@', 1), v_invite.created_by);
+
+  if v_invite.id is not null then
+    update public.invites set invitee_id = new.id where id = v_invite.id;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Corre cuando la persona invitada abre el link del mail (se confirma su cuenta).
+create or replace function public.handle_user_confirmed()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_invite public.invites;
+begin
+  update public.invites
+     set status = 'accepted', accepted_at = now()
+   where invitee_id = new.id and status = 'pending'
+  returning * into v_invite;
+
+  if v_invite.id is not null then
+    perform public.make_friends(v_invite.created_by, new.id);
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_confirmed on auth.users;
+create trigger on_auth_user_confirmed
+  after update of email_confirmed_at on auth.users
+  for each row
+  when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
+  execute function public.handle_user_confirmed();
+
+-- ============================================================
+-- Funciones que usa la app
+-- ============================================================
+
+-- Reserva un lugar de invitación (máximo 3). La llama la función send-invite
+-- antes de mandar el mail; devuelve el id que viaja en el mail.
+create or replace function public.reserve_invite(p_email text)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_email citext := lower(trim(p_email));
+  v_id    uuid;
+begin
+  if auth.uid() is null then
+    raise exception 'Reli: not signed in';
+  end if;
+  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
+    raise exception 'Reli: invalid email';
+  end if;
+  if exists (select 1 from auth.users where email = v_email) then
+    -- Reenvío: misma invitación pendiente hecha por mí.
+    select id into v_id from public.invites
+     where email = v_email and status = 'pending' and created_by = auth.uid();
+    if v_id is null then
+      raise exception 'Reli: already on Reli';
+    end if;
+    return v_id;
+  end if;
+
+  perform 1 from public.profiles where id = auth.uid() for update;  -- evita carreras
+  if (select count(*) from public.invites
+       where created_by = auth.uid() and status in ('pending', 'accepted')) >= 3 then
+    raise exception 'Reli: no invites left';
+  end if;
+
+  -- Una pendiente vieja de otra persona para este mail (cuya cuenta ya se borró)
+  -- se cancela para dejar pasar la nueva.
+  update public.invites set status = 'cancelled' where email = v_email and status = 'pending';
+  insert into public.invites (created_by, email) values (auth.uid(), v_email) returning id into v_id;
+  return v_id;
+end;
+$$;
+revoke all on function public.reserve_invite(text) from public, anon;
+grant execute on function public.reserve_invite(text) to authenticated;
+
+-- Cancela una invitación pendiente. Solo la usa send-invite (con la clave de
+-- servidor), que además borra la cuenta sin confirmar.
+create or replace function public.cancel_invite(p_invite uuid, p_user uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_invitee uuid;
+begin
+  update public.invites set status = 'cancelled'
+   where id = p_invite and created_by = p_user and status = 'pending'
+  returning invitee_id into v_invitee;
+  if not found then
+    raise exception 'Reli: invite not found';
+  end if;
+  return v_invitee;
+end;
+$$;
+revoke all on function public.cancel_invite(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.cancel_invite(uuid, uuid) to service_role;
+
+-- Buscar a alguien por usuario exacto para pedirle amistad.
+create or replace function public.find_profile(p_username text)
+returns table (id uuid, username citext, name text, emoji text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p.id, p.username, p.name, p.emoji
+    from public.profiles p
+   where p.username = p_username::citext and auth.uid() is not null;
+$$;
+revoke all on function public.find_profile(text) from public, anon;
+grant execute on function public.find_profile(text) to authenticated;
+
+-- Pedir amistad. Si la otra persona ya me la había pedido, quedamos amigos.
+create or replace function public.request_friend(p_user uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or p_user = auth.uid() then
+    raise exception 'Reli: invalid request';
+  end if;
+  if public.is_friend(p_user) then
+    return 'friends';
+  end if;
+  if exists (select 1 from public.friend_requests where from_user = p_user and to_user = auth.uid()) then
+    perform public.make_friends(auth.uid(), p_user);
+    return 'friends';
+  end if;
+  insert into public.friend_requests (from_user, to_user) values (auth.uid(), p_user)
+    on conflict do nothing;
+  return 'requested';
+end;
+$$;
+revoke all on function public.request_friend(uuid) from public, anon;
+grant execute on function public.request_friend(uuid) to authenticated;
+
+-- Aceptar una solicitud que me mandaron.
+create or replace function public.accept_friend(p_user uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (select 1 from public.friend_requests where from_user = p_user and to_user = auth.uid()) then
+    raise exception 'Reli: no such request';
+  end if;
+  perform public.make_friends(auth.uid(), p_user);
+end;
+$$;
+revoke all on function public.accept_friend(uuid) from public, anon;
+grant execute on function public.accept_friend(uuid) to authenticated;
+
+-- Dejar de ser amigos (borra los dos sentidos).
+create or replace function public.remove_friend(p_user uuid)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  delete from public.friendships
+   where (user_id = auth.uid() and friend_id = p_user)
+      or (user_id = p_user and friend_id = auth.uid());
+$$;
+revoke all on function public.remove_friend(uuid) from public, anon;
+grant execute on function public.remove_friend(uuid) to authenticated;
+
+-- ============================================================
+-- Reglas de acceso (RLS)
+-- ============================================================
+
+alter table public.profiles         enable row level security;
+alter table public.invites          enable row level security;
+alter table public.friendships      enable row level security;
+alter table public.friend_requests  enable row level security;
+alter table public.titles           enable row level security;
+alter table public.entries          enable row level security;
+alter table public.recommendations  enable row level security;
+
+-- Perfiles: veo el mío y el de mis amigos. Solo cambio mis datos visibles.
 drop policy if exists profiles_read on public.profiles;
 create policy profiles_read on public.profiles for select to authenticated
-  using (id = auth.uid() or public.is_friend(id));
+  using (id = auth.uid() or public.is_friend(id)
+         or exists (select 1 from public.friend_requests r
+                     where (r.from_user = profiles.id and r.to_user = auth.uid())
+                        or (r.to_user = profiles.id and r.from_user = auth.uid())));
 drop policy if exists profiles_update on public.profiles;
 create policy profiles_update on public.profiles for update to authenticated
-  using (id = auth.uid()) with check (id = auth.uid() and invited_by is not distinct from (select p.invited_by from public.profiles p where p.id = auth.uid()));
+  using (id = auth.uid()) with check (id = auth.uid());
+revoke update on public.profiles from authenticated;
+grant update (username, name, emoji, reli_item, country, language) on public.profiles to authenticated;
 
--- Invitaciones: veo solo las mías (se crean con create_invite()).
+-- Invitaciones: veo las que mandé (se crean y cancelan por send-invite).
 drop policy if exists invites_read on public.invites;
 create policy invites_read on public.invites for select to authenticated
   using (created_by = auth.uid());
 
--- Amistades: veo las mías (se crean solas al usar una invitación).
+-- Amistades y solicitudes: veo las mías (se cambian con las funciones de arriba).
 drop policy if exists friendships_read on public.friendships;
 create policy friendships_read on public.friendships for select to authenticated
   using (user_id = auth.uid());
+drop policy if exists friend_requests_read on public.friend_requests;
+create policy friend_requests_read on public.friend_requests for select to authenticated
+  using (from_user = auth.uid() or to_user = auth.uid());
+drop policy if exists friend_requests_delete on public.friend_requests;
+create policy friend_requests_delete on public.friend_requests for delete to authenticated
+  using (from_user = auth.uid() or to_user = auth.uid());
 
--- Mis series: las escribo yo; las ven mis amigos.
+-- Títulos: todos los leen; escribe solo el servidor.
+drop policy if exists titles_read on public.titles;
+create policy titles_read on public.titles for select to authenticated using (true);
+
+-- Mis series: las escribo yo; mis amigos ven las que no marqué como privadas.
 drop policy if exists entries_read on public.entries;
 create policy entries_read on public.entries for select to authenticated
-  using (user_id = auth.uid() or public.is_friend(user_id));
+  using (user_id = auth.uid() or (not is_private and public.is_friend(user_id)));
 drop policy if exists entries_write on public.entries;
 create policy entries_write on public.entries for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
--- Recomendaciones: solo a amigos; las ven quien manda y quien recibe.
+-- Recomendaciones: solo a amigos. Quien recibe puede marcarla como vista.
 drop policy if exists recs_read on public.recommendations;
 create policy recs_read on public.recommendations for select to authenticated
   using (from_user = auth.uid() or to_user = auth.uid());
 drop policy if exists recs_insert on public.recommendations;
 create policy recs_insert on public.recommendations for insert to authenticated
   with check (from_user = auth.uid() and public.is_friend(to_user));
+drop policy if exists recs_mark_seen on public.recommendations;
+create policy recs_mark_seen on public.recommendations for update to authenticated
+  using (to_user = auth.uid()) with check (to_user = auth.uid());
+drop policy if exists recs_delete on public.recommendations;
+create policy recs_delete on public.recommendations for delete to authenticated
+  using (from_user = auth.uid());
+revoke update on public.recommendations from authenticated;
+grant update (seen_at) on public.recommendations to authenticated;
