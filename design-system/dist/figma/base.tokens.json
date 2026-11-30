@@ -1,0 +1,145 @@
+{
+  "font": {
+    "size": {
+      "caption": {
+        "$type": "number",
+        "$value": 13,
+        "$description": "Metadata. Minimum size in the app."
+      },
+      "small": {
+        "$type": "number",
+        "$value": 14
+      },
+      "body": {
+        "$type": "number",
+        "$value": 16,
+        "$description": "Default text and every input (avoids iOS zoom)."
+      },
+      "title-sm": {
+        "$type": "number",
+        "$value": 18
+      },
+      "title": {
+        "$type": "number",
+        "$value": 22
+      },
+      "display": {
+        "$type": "number",
+        "$value": 28
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "number",
+        "$value": 400
+      },
+      "bold": {
+        "$type": "number",
+        "$value": 700
+      }
+    },
+    "line-height": {
+      "tight": {
+        "$type": "number",
+        "$value": 1.25,
+        "$description": "Headings and one-line labels."
+      },
+      "base": {
+        "$type": "number",
+        "$value": 1.5,
+        "$description": "UI text."
+      },
+      "long": {
+        "$type": "number",
+        "$value": 1.65,
+        "$description": "Comments, synopsis, any paragraph."
+      }
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "number",
+      "$value": 0
+    },
+    "1": {
+      "$type": "number",
+      "$value": 4
+    },
+    "2": {
+      "$type": "number",
+      "$value": 8
+    },
+    "3": {
+      "$type": "number",
+      "$value": 12
+    },
+    "4": {
+      "$type": "number",
+      "$value": 16
+    },
+    "5": {
+      "$type": "number",
+      "$value": 24
+    },
+    "6": {
+      "$type": "number",
+      "$value": 32
+    },
+    "7": {
+      "$type": "number",
+      "$value": 48
+    },
+    "8": {
+      "$type": "number",
+      "$value": 64
+    }
+  },
+  "size": {
+    "touch": {
+      "$type": "number",
+      "$value": 44,
+      "$description": "Minimum tap target."
+    },
+    "control": {
+      "$type": "number",
+      "$value": 48,
+      "$description": "Default height for buttons and inputs."
+    },
+    "control-lg": {
+      "$type": "number",
+      "$value": 52
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "number",
+      "$value": 8
+    },
+    "md": {
+      "$type": "number",
+      "$value": 12
+    },
+    "lg": {
+      "$type": "number",
+      "$value": 16
+    },
+    "xl": {
+      "$type": "number",
+      "$value": 24
+    },
+    "pill": {
+      "$type": "number",
+      "$value": 999
+    }
+  },
+  "border": {
+    "width": {
+      "$type": "number",
+      "$value": 1.5
+    },
+    "focus": {
+      "$type": "number",
+      "$value": 3
+    }
+  }
+}

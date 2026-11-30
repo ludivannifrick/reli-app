@@ -1,0 +1,91 @@
+{
+  "color": {
+    "bg": {
+      "$type": "color",
+      "$value": "#FBF4E6"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#FFFDF7"
+    },
+    "surface-sunken": {
+      "$type": "color",
+      "$value": "#F3E7D0"
+    },
+    "surface-selected": {
+      "$type": "color",
+      "$value": "#3A2A22"
+    },
+    "border": {
+      "$type": "color",
+      "$value": "#E6D5B8",
+      "$description": "Decorative dividers only. Not for controls."
+    },
+    "border-control": {
+      "$type": "color",
+      "$value": "#8A7465",
+      "$description": "Inputs, chips, outlined buttons. 3:1 or more."
+    },
+    "text": {
+      "$type": "color",
+      "$value": "#3A2A22"
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "#6B5649"
+    },
+    "text-on-selected": {
+      "$type": "color",
+      "$value": "#FFFDF7"
+    },
+    "primary": {
+      "$type": "color",
+      "$value": "#D7322F"
+    },
+    "primary-hover": {
+      "$type": "color",
+      "$value": "#B8292A"
+    },
+    "primary-pressed": {
+      "$type": "color",
+      "$value": "#9C2026"
+    },
+    "text-on-primary": {
+      "$type": "color",
+      "$value": "#FFFFFF"
+    },
+    "link": {
+      "$type": "color",
+      "$value": "#8E1F2B"
+    },
+    "focus": {
+      "$type": "color",
+      "$value": "#8E1F2B"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#F6CF6A",
+      "$description": "Highlights behind dark text. Never as text."
+    },
+    "text-on-accent": {
+      "$type": "color",
+      "$value": "#3A2A22"
+    },
+    "progress": {
+      "$type": "color",
+      "$value": "#D7322F"
+    },
+    "progress-track": {
+      "$type": "color",
+      "$value": "#E6D5B8"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#2E7D4F"
+    },
+    "danger": {
+      "$type": "color",
+      "$value": "#8E1F2B"
+    }
+  }
+}

@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "description": "Reli design system: tokens, components and Storybook docs",
   "scripts": {
-    "tokens": "node scripts/tokens.mjs",
+    "tokens": "node scripts/tokens.mjs && node scripts/figma.mjs",
     "contrast": "node scripts/contrast.mjs",
     "check": "npm run tokens && npm run contrast",
     "storybook": "npm run tokens && storybook dev -p 6006",
-    "build-storybook": "npm run check && storybook build"
+    "build-storybook": "npm run check && storybook build",
+    "figma": "node scripts/figma.mjs"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.9",
