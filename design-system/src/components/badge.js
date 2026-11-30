@@ -1,15 +1,16 @@
 import { icon } from './icons.js';
+import { t } from '../i18n.js';
 
 // Watch status: icon + word, so it reads the same without color.
 export const statuses = {
-  want: { label: 'Quiero verla', icon: 'bookmark' },
-  watching: { label: 'Viendo', icon: 'play' },
-  watched: { label: 'Vista', icon: 'check' },
+  want: { icon: 'bookmark' },
+  watching: { icon: 'play' },
+  watched: { icon: 'check' },
 };
 
 export const StatusBadge = ({ status = 'want' }) => {
   const s = statuses[status];
-  return `<span class="r-status r-status--${status}">${icon(s.icon)}${s.label}</span>`;
+  return `<span class="r-status r-status--${status}">${icon(s.icon)}${t(status)}</span>`;
 };
 
 // Third-party scores. The source is always written out; no logos-only or color-only cues.

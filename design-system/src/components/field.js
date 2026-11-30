@@ -1,5 +1,6 @@
 import { icon } from './icons.js';
 import { IconButton } from './button.js';
+import { t } from '../i18n.js';
 
 let n = 0;
 
@@ -18,10 +19,10 @@ export const TextField = ({ label, hint, error, placeholder = '', value = '', mu
 </div>`;
 };
 
-export const SearchField = ({ label = 'Buscar series y pelis', placeholder = 'Buscá una serie o peli', value = '' }) =>
+export const SearchField = ({ label = t('search'), placeholder = t('searchPlaceholder'), value = '' }) =>
   `<form role="search" class="r-search" onsubmit="return false">
   ${icon('search')}
   <label class="r-sr-only" for="r-search">${label}</label>
   <input id="r-search" type="search" placeholder="${placeholder}" value="${value}" autocomplete="off">
-  ${value ? IconButton({ iconName: 'close', label: 'Borrar búsqueda' }) : ''}
+  ${value ? IconButton({ iconName: 'close', label: t('clearSearch') }) : ''}
 </form>`;

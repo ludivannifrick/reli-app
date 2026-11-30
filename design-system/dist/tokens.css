@@ -1,8 +1,10 @@
 /* Generated from tokens/tokens.json. Do not edit by hand: run `npm run tokens`. */
 :root, [data-theme="light"] {
-  --font-family-base: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-base: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-family-display: 'Fraunces', Georgia, serif;
   --font-weight-regular: 400;
   --font-weight-bold: 700;
+  --font-weight-display: 600;
   --font-size-caption: 13px;
   --font-size-small: 14px;
   --font-size-body: 16px;
@@ -61,6 +63,9 @@
   --color-progress-track: #E6D5B8;
   --color-success: #2E7D4F;
   --color-danger: #8E1F2B;
+  --color-tint-butter: #FCECC1;
+  --color-tint-red: #FAE5DF;
+  --color-tint-green: #E0EADE;
 }
 
 [data-theme="dark"] {
@@ -85,6 +90,9 @@
   --color-progress-track: #4A3B32;
   --color-success: #7FD3A0;
   --color-danger: #FF8F86;
+  --color-tint-butter: #4B3D28;
+  --color-tint-red: #502520;
+  --color-tint-green: #363A2E;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -110,6 +118,9 @@
     --color-progress-track: #4A3B32;
     --color-success: #7FD3A0;
     --color-danger: #FF8F86;
+    --color-tint-butter: #4B3D28;
+    --color-tint-red: #502520;
+    --color-tint-green: #363A2E;
   }
 }
 

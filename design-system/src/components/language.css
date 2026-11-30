@@ -1,0 +1,2 @@
+.r-language { display: inline-flex; }
+.r-language button { flex: none; min-width: var(--size-touch); min-height: 36px; }

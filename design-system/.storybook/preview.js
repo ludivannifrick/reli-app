@@ -1,4 +1,5 @@
 import '../src/index.css';
+import { t } from '../src/i18n.js';
 
 // Toggle chips and segments in the canvas so stories feel like the real thing.
 if (typeof document !== 'undefined' && !window.__reliToggles) {
@@ -16,7 +17,7 @@ if (typeof document !== 'undefined' && !window.__reliToggles) {
     const row = radio.closest('.r-rating__row');
     const v = Number(radio.value);
     row.querySelectorAll('label span').forEach((s, i) => s.toggleAttribute('data-off', i >= v));
-    row.querySelector('.r-rating__value').textContent = `${v} de 5`;
+    row.querySelector('.r-rating__value').textContent = `${v} ${t('of')} 5`;
   });
 }
 
@@ -34,11 +35,24 @@ export default {
         dynamicTitle: true,
       },
     },
+    locale: {
+      description: 'Idioma',
+      toolbar: {
+        title: 'Idioma',
+        icon: 'globe',
+        items: [
+          { value: 'es', title: 'Español' },
+          { value: 'en', title: 'English' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
-  initialGlobals: { theme: 'light' },
+  initialGlobals: { theme: 'light', locale: 'es' },
   decorators: [
     (story, { globals }) => {
       document.documentElement.dataset.theme = globals.theme;
+      document.documentElement.lang = globals.locale;
       return story();
     },
   ],
@@ -48,7 +62,7 @@ export default {
     options: {
       storySort: {
         method: 'alphabetical',
-        order: ['Introducción', 'Fundamentos', ['Principios', 'Color', 'Tipografía', 'Espaciado y forma', 'Movimiento'], 'Accesibilidad', 'Componentes', 'Patrones'],
+        order: ['Introducción', 'Fundamentos', ['Principios', 'Color', 'Tipografía', 'Espaciado y forma', 'Movimiento'], 'Accesibilidad', 'Idiomas', 'Componentes', 'Patrones'],
       },
     },
   },

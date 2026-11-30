@@ -86,6 +86,21 @@
     "danger": {
       "$type": "color",
       "$value": "#8E1F2B"
+    },
+    "tint-butter": {
+      "$type": "color",
+      "$value": "#FCECC1",
+      "$description": "Tinted backgrounds instead of flat fills. Butter 38% over surface."
+    },
+    "tint-red": {
+      "$type": "color",
+      "$value": "#FAE5DF",
+      "$description": "Bucket red 12% over surface."
+    },
+    "tint-green": {
+      "$type": "color",
+      "$value": "#E0EADE",
+      "$description": "Green 15% over surface."
     }
   }
 }

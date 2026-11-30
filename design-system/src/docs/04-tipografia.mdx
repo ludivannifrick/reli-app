@@ -5,10 +5,16 @@ import { TypeScale } from './blocks.jsx';
 
 # Tipografía
 
-**Rubik**, de Google Fonts (gratis, licencia OFL). Una sola familia, dos pesos. Tiene las esquinas apenas redondeadas, como el osito, y minúsculas altas.
+Dos familias de Google Fonts, gratis y con licencia OFL, cada una con un trabajo:
 
-<p style={{ fontFamily: 'Rubik', fontSize: 40, lineHeight: 1.2, margin: '16px 0' }}>
-  Aa Bb Cc 123 <b>Aa Bb Cc 123</b>
+- **Fraunces**, serif con mucha personalidad, **solo para títulos** de pantalla y sección (22 px o más), en 600. Una palabra puede ir en itálica para darle acento: "Mi *videoteca*".
+- **DM Sans** para **todo lo demás**: botones, etiquetas, datos, texto largo y la voz de Reli. Regular (400) y bold (700).
+
+<p style={{ fontFamily: 'Fraunces', fontWeight: 600, fontSize: 40, lineHeight: 1.2, margin: '16px 0 4px' }}>
+  Mi <em>videoteca</em>
+</p>
+<p style={{ fontFamily: 'DM Sans', fontSize: 18, lineHeight: 1.5, margin: '0 0 16px' }}>
+  ¿Ya la viste? Tiene un 8,7 en IMDb y 97% en Rotten Tomatoes. <b>Recomendar</b>
 </p>
 
 ## Escala
@@ -19,14 +25,15 @@ import { TypeScale } from './blocks.jsx';
 
 - **Tamaño mínimo: 13 px** (`--font-size-caption`), solo para metadatos como año o temporada.
 - **Todo input usa 16 px.** Por debajo, Safari en iPhone hace zoom al tocar el campo.
-- **Pesos:** regular para leer, bold para títulos, etiquetas de campos, botones y el estado seleccionado. Nada más.
+- **Pesos:** en DM Sans, regular para leer y bold para títulos chicos (tarjetas), etiquetas, botones y el estado seleccionado. Fraunces siempre en 600.
+- **Cuándo Fraunces:** `h1` y `h2`, o la clase `.r-heading`. Nunca en botones, datos, etiquetas ni texto de menos de 22 px.
 - **Interlineado:** 1.25 en títulos, 1.5 en la interfaz, 1.65 en sinopsis y comentarios.
 - **Largo de línea:** los párrafos se cortan en 40 a 65 caracteres (`max-width: 65ch`).
 - **Tipo oración siempre:** "Agregar a mi videoteca", no "AGREGAR A MI VIDEOTECA" ni "Agregar A Mi Videoteca".
 
 ## La voz de Reli
 
-<p style={{ fontFamily: 'Rubik', fontWeight: 700, fontSize: 18, background: '#F6CF6A', color: '#3A2A22', display: 'inline-block', padding: '8px 12px', borderRadius: '8px 16px 16px 16px' }}>
+<p style={{ fontFamily: 'DM Sans', fontWeight: 700, fontSize: 18, background: '#F6CF6A', color: '#3A2A22', display: 'inline-block', padding: '8px 12px', borderRadius: '8px 16px 16px 16px' }}>
   Sí, me quedé todo el domingo.
 </p>
 

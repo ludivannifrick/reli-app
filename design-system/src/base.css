@@ -18,6 +18,33 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 strong, b { font-weight: var(--font-weight-bold); }
 
+/* Titles: Fraunces at 22px or more. Smaller titles (cards, labels) stay in DM Sans bold. */
+h1, h2, .r-heading {
+  margin: 0; font-family: var(--font-family-display); font-weight: var(--font-weight-display);
+  line-height: var(--font-line-height-tight); font-variation-settings: 'opsz' 72;
+}
+h1 { font-size: var(--font-size-display); }
+h2 { font-size: var(--font-size-title); }
+/* An accent word inside a title goes in italic: "Mi <em>videoteca</em>". */
+h1 em, h2 em, .r-heading em { font-style: italic; }
+/* Only h1 colors its accent word: it is large text, where 3:1 is enough. */
+h1 em { color: var(--color-primary); }
+
+/* Decorative rings in a corner, instead of flat backgrounds. The host gets clipped. */
+.r-rings { position: relative; overflow: hidden; isolation: isolate; }
+.r-rings::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  width: 430px; height: 430px; right: -180px; top: -190px; border-radius: 50%;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 0 0 55px var(--color-surface-sunken), 0 0 0 56px var(--color-border);
+  opacity: 0.55;
+}
+
+/* Tinted fills: a hint of brand color over the surface. Text contrast is checked for each one. */
+.r-tint--butter { background: var(--color-tint-butter); }
+.r-tint--red { background: var(--color-tint-red); }
+.r-tint--green { background: var(--color-tint-green); }
+
 /* One focus style for everything that can be focused. Never remove it without a replacement. */
 :focus-visible {
   outline: var(--border-focus) solid var(--color-focus);
