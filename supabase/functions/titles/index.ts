@@ -128,6 +128,10 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
     year: year(d.release_date ?? d.first_air_date),
     poster_path: d.poster_path ?? null,
     genre_ids: (d.genres ?? []).map((g: { id: number }) => g.id),
+    // Where it was made, for the country stamps. Older movie records only list production countries.
+    origin_country: d.origin_country?.length
+      ? d.origin_country
+      : (d.production_countries ?? []).map((c: { iso_3166_1: string }) => c.iso_3166_1),
     seasons,
     imdb_id: imdbId,
     providers: slimProviders(d["watch/providers"]?.results),
@@ -225,7 +229,7 @@ Deno.serve(async (req) => {
       const age = cached ? Date.now() - new Date(cached.updated_at).getTime() : Infinity;
       // Titles cached before OMDB_KEY was set have no scores yet: fetch them again.
       const missingScores = Boolean(Deno.env.get("OMDB_KEY")) && !cached?.ratings_fetched_at;
-      const outdated = cached && new Date(cached.updated_at).getTime() < Date.parse(CACHE_SINCE);
+      const outdated = cached && (new Date(cached.updated_at).getTime() < Date.parse(CACHE_SINCE) || cached.origin_country == null);
       if (cached && age < FRESH_DAYS * 86400e3 && !missingScores && !outdated) return reply({ title: cached });
 
       const fresh = await fetchTitle(type, id);
