@@ -98,7 +98,7 @@ h1 em { color: var(--accent); }
 
 /* Empty states: Reli peeks over the card and says something. */
 .empty { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); color: var(--muted); line-height: var(--font-line-height-long); box-shadow: var(--shadow-1); }
-.empty .reli-art { width: 170px; margin: -4px 0 -30px -12px; }
+.empty .reli-art { width: 210px; margin: -4px 0 0 -4px; }
 .empty-text { margin: 0; max-width: 40ch; }
 
 /* ---------- pósters y tarjetas ---------- */
@@ -203,7 +203,7 @@ textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line
 .auth-box { display: flex; flex-direction: column; gap: 16px; }
 .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .auth-hero { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-1); }
-.auth-hero .reli-art { width: 180px; align-self: center; margin-bottom: -4px; }
+.auth-hero .reli-art { width: 190px; align-self: center; }
 .auth-hero .sub { margin: 4px 0 0; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
 .error { font-size: var(--font-size-small); color: var(--color-danger); font-weight: var(--font-weight-bold); }
