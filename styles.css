@@ -308,3 +308,4 @@ select {
 .overview { margin: 0; line-height: 1.5; }
 .info b { color: var(--text); }
 .section > .title-row { align-items: center; }
+.search input:placeholder-shown + .icon-btn { display: none; }
