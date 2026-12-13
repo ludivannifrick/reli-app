@@ -1,6 +1,6 @@
 // Fixed lists used by the interface.
 window.RELI_DATA = {
-  platforms: ['Netflix', 'Disney+', 'Max', 'Prime Video', 'Apple TV+', 'MUBI', 'Paramount+', 'Flow', 'Cine', 'Otra'],
+  platforms: ['Cine', 'Netflix', 'Disney+', 'Max', 'Prime Video', 'Apple TV+', 'MUBI', 'Paramount+', 'Flow', 'Otra'],
   countries: [
     ['AR', 'Argentina'], ['UY', 'Uruguay'], ['CL', 'Chile'], ['BR', 'Brasil'], ['MX', 'México'],
     ['CO', 'Colombia'], ['PE', 'Perú'], ['ES', 'España'], ['US', 'Estados Unidos'], ['IT', 'Italia'],

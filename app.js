@@ -109,9 +109,11 @@
     if (state.plat !== 'Todas' && x.platform !== state.plat && streaming(x).indexOf(state.plat) < 0) return false;
     return true;
   }
+  // "Cine" and "Otra" are stored as is; only their label is translated.
+  function platLabel(p) { return p === 'Cine' ? t('platCinema') : p === 'Otra' ? t('platOther') : p; }
   function whereText(x) {
     if (!x.platform) return '';
-    return x.platform + (x.country && x.country !== state.me.country ? ' · ' + I.country(x.country) : '');
+    return platLabel(x.platform) + (x.country && x.country !== state.me.country ? ' · ' + I.country(x.country) : '');
   }
   function poster(x, cls, inner) {
     var bg = x.poster ? 'background-image:url(' + IMG + esc(x.poster) + ')' : '';
@@ -289,7 +291,7 @@
   function searchRemote() {
     clearTimeout(searchTimer);
     var q = state.q.trim();
-    if (q.length < 2) { state.results = null; state.searching = false; return; }
+    if (q.length < 3) { state.results = null; state.searching = false; return; }
     state.searching = true;
     searchTimer = setTimeout(async function () {
       var seq = ++searchSeq;
@@ -304,8 +306,8 @@
       } catch (e) {
         if (seq === searchSeq) { state.results = []; fail(t('errSearch', { e: e })); }
       }
-      if (seq === searchSeq) { state.searching = false; render(); }
-    }, 350);
+      if (seq === searchSeq) { state.searching = false; renderContent(); }
+    }, 450);
   }
 
   // ---------- pantallas de entrada ----------
@@ -464,7 +466,7 @@
       '<button class="avatar-btn" data-a="profile" aria-label="' + t('myProfile') + '">' + esc(state.me.emoji) + '</button></div>';
     h += '<label class="search">' + ICON.search + '<span class="sr-only">' + t('search') + '</span>' +
       '<input id="q" type="search" autocomplete="off" placeholder="' + t('searchPlaceholder') + '" value="' + esc(state.q) + '">' +
-      (state.q ? '<button class="icon-btn" data-a="clearq" aria-label="' + t('clearSearch') + '">×</button>' : '') + '</label>';
+      '<button class="icon-btn" data-a="clearq" aria-label="' + t('clearSearch') + '">×</button></label>';
     h += '<div class="toolbar"><div class="segmented">' +
       [['todo', t('all')], ['serie', t('series')], ['pelicula', t('movies')]].map(function (t) {
         return '<button data-a="type" data-v="' + t[0] + '" aria-pressed="' + (state.type === t[0]) + '">' + t[1] + '</button>';
@@ -478,7 +480,7 @@
       h += '<div class="panel"><div class="label">' + t('genre') + '</div><div class="chips">' +
         ['Todos'].concat(Object.keys(genres).sort()).map(function (g) { return '<button class="chip" data-a="genre" data-v="' + esc(g) + '" aria-pressed="' + (state.genre === g) + '">' + esc(g === 'Todos' ? t('allGenres') : g) + '</button>'; }).join('') +
         '</div><div class="label">' + t('platform') + '</div><div class="chips">' +
-        ['Todas'].concat(D.platforms.slice(0, 8)).map(function (p) { return '<button class="chip" data-a="plat" data-v="' + esc(p) + '" aria-pressed="' + (state.plat === p) + '">' + esc(p === 'Todas' ? t('allPlatforms') : p) + '</button>'; }).join('') +
+        ['Todas'].concat(D.platforms.slice(1, 9)).map(function (p) { return '<button class="chip" data-a="plat" data-v="' + esc(p) + '" aria-pressed="' + (state.plat === p) + '">' + esc(p === 'Todas' ? t('allPlatforms') : p) + '</button>'; }).join('') +
         '</div></div>';
     }
     return h + '</header>';
@@ -510,7 +512,7 @@
     if (state.searching && !state.results) return h + '<div class="empty">' + t('searching') + '</div>';
     var others = (state.results || []).filter(function (k) { return mineKeys.indexOf(k) < 0; }).map(view);
     if (others.length) h += '<div class="section"><div class="label">' + t('inTmdb') + '</div>' + others.map(rowCard).join('') + '</div>';
-    if (!h) h = q.length < 2 ? '<div class="empty">' + t('typeMore') + '</div>' : reliSays(t('notFoundVoice'), t('notFound'), 'reli-sofa.webp');
+    if (!h) h = q.length < 3 ? '<div class="empty">' + t('typeMore') + '</div>' : reliSays(t('notFoundVoice'), t('notFound'), 'reli-sofa.webp');
     return h;
   }
 
@@ -818,7 +820,7 @@
       }
       h += '<div class="field"><div class="label">' + t('watchedOn') + '</div><div class="two">' +
         '<label><span class="sr-only">' + t('platform') + '</span><select data-a="platform"><option value="">' + t('platform') + '</option>' +
-        D.platforms.map(function (p) { return '<option' + (p === x.platform ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+        D.platforms.map(function (p) { return '<option value="' + esc(p) + '"' + (p === x.platform ? ' selected' : '') + '>' + esc(platLabel(p)) + '</option>'; }).join('') + '</select></label>' +
         '<label><span class="sr-only">' + t('country') + '</span><select data-a="country">' + countryOptions(x.country || state.me.country) + '</select></label>' +
         '</div><div class="small">' + t('watchedOnHint') + '</div></div>';
       h += '<label class="field"><span class="label">' + t('myTake') + '</span><textarea data-a="comment" rows="3" maxlength="2000" placeholder="' + t('myTakeHint') + '">' + esc(x.comment) + '</textarea></label>';
@@ -857,6 +859,14 @@
 
   // ---------- render ----------
   var root = document.getElementById('app');
+  // While typing, only the list under the search box changes. Rebuilding the input on every
+  // key made phone keyboards drop letters and autocorrect.
+  function renderContent() {
+    var main = root.querySelector('main.content');
+    if (!main || state.open || !document.getElementById('q')) return render();
+    main.innerHTML = state.q.trim() ? searchView() : state.tab === 'lib' ? libView() : state.tab === 'rec' ? recView() : friendsView();
+  }
+
   function render() {
     var active = document.activeElement;
     var keep = active && active.id && (active.id === 'q' || active.id === 'recnote')
@@ -1039,7 +1049,7 @@
 
   root.addEventListener('input', function (ev) {
     var t = ev.target;
-    if (t.id === 'q') { state.q = t.value; searchRemote(); render(); }
+    if (t.id === 'q') { state.q = t.value; searchRemote(); renderContent(); }
   });
 
   root.addEventListener('change', function (ev) {
