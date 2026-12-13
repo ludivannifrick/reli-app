@@ -133,6 +133,60 @@
     }).join('') + '</div>';
   }
 
+  // ---------- primero el celu ----------
+  var UA = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isPhone = isIOS || /Android|Mobi/.test(UA);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var installEvent = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvent = e; render(); });
+  function stored(store, k, v) {
+    try { if (v === undefined) return store.getItem(k); store.setItem(k, v); } catch (e) { /* private mode */ }
+    return null;
+  }
+  function onDesktop() {
+    return !isPhone && window.innerWidth >= 768 && !stored(sessionStorage, 'reli-desktop-ok');
+  }
+  function loadQr() {
+    if (loadQr.p) return;
+    loadQr.p = true;
+    var sc = document.createElement('script');
+    sc.src = 'vendor/qrcode.js';
+    sc.onload = render;
+    document.head.appendChild(sc);
+  }
+  // On a computer: Reli with his phone and a QR code that opens this same link there.
+  function desktopView() {
+    var qr = '';
+    if (window.qrcode) {
+      var code = window.qrcode(0, 'M');
+      code.addData(location.href);
+      code.make();
+      qr = code.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    } else loadQr();
+    return '<div class="desktop"><img class="reli-art" src="' + ART + 'reli-phone.webp" alt="">' +
+      '<section class="desktop-card r-rings"><div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
+      '<p class="voice">' + t('desktopVoice') + '</p><p class="sub">' + t('desktopText') + '</p>' +
+      '<div class="qr" role="img" aria-label="' + t('desktopQr') + '">' + qr + '</div>' +
+      '<button class="link-btn" data-a="desktopok">' + t('desktopAnyway') + '</button></section></div>';
+  }
+  // First visit from a phone browser: how to put Reli on the home screen.
+  function wantsA2hs() {
+    return isPhone && !standalone && !stored(localStorage, 'reli-a2hs-seen');
+  }
+  function a2hsView() {
+    var shareIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="⬆"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+    var menuIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-label="⋮"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+    var steps = isIOS ? [t('a2hsIos1', { icon: shareIcon }), t('a2hsIos2'), t('a2hs3')]
+      : [t('a2hsAndroid1', { icon: menuIcon }), t('a2hsAndroid2'), t('a2hs3')];
+    return '<div class="sheet-backdrop"><section class="sheet r-rings" role="dialog" aria-modal="true" aria-labelledby="a2hs-title">' +
+      '<img class="reli-art" src="' + ART + 'reli-phone.webp" alt="">' +
+      '<p class="voice">' + t('a2hsVoice') + '</p><h2 id="a2hs-title">' + t('a2hsTitle') + '</h2>' +
+      (installEvent ? '<button class="primary-btn" data-a="install">' + t('a2hsInstall') + '</button>' :
+        '<ol class="steps-list">' + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>') +
+      '<button class="ghost-btn" data-a="a2hsclose">' + t('a2hsLater') + '</button></section></div>';
+  }
+
   // Lucide icons (lucide.dev, ISC license).
   var ICON = {
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A3B0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
@@ -385,6 +439,7 @@
       '<span class="small muted">' + t('countryHint') + '</span></label>' +
       '<label class="field"><span class="small">' + t('language') + '</span><select data-a="mylang">' +
       I.languages.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === I.lang ? ' selected' : '') + '>' + l[2] + '</option>'; }).join('') + '</select></label>' +
+      (isPhone && !standalone ? '<button class="ghost-btn" data-a="a2hsopen">' + t('a2hsHelp') + '</button>' : '') +
       '<button class="ghost-btn" data-a="logout">' + t('logout') + '</button></main></div>';
   }
 
@@ -721,15 +776,18 @@
     var keep = active && active.id && (active.id === 'q' || active.id === 'recnote')
       ? { id: active.id, value: active.value, start: active.selectionStart, end: active.selectionEnd } : null;
     var html;
-    if (!state.ready) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '</div></div>';
+    if (onDesktop()) html = desktopView();
+    else if (!state.ready) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '</div></div>';
     else if (!state.session) html = inviteToken ? signupView() : loginView();
     else if (!state.me) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '<div class="sub">' + t('loading') + '</div></div></div>';
     else if (state.onboarding) html = onboardingView();
     else if (state.showProfile) html = profileView();
     else {
+      if (state.a2hs == null) state.a2hs = wantsA2hs();
       var body = state.q.trim() ? searchView() : state.tab === 'lib' ? libView() : state.tab === 'rec' ? recView() : friendsView();
       html = '<div class="shell">' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
     }
+    if (state.a2hs) html += a2hsView();
     if (state.toast) html += '<div class="toast" role="status">' + esc(state.toast) + '</div>';
     root.innerHTML = html;
     document.body.style.overflow = state.open ? 'hidden' : '';
@@ -769,6 +827,13 @@
     switch (a) {
       case 'tab': state.tab = v; window.scrollTo(0, 0); break;
       case 'type': state.type = v; break;
+      case 'desktopok': stored(sessionStorage, 'reli-desktop-ok', '1'); break;
+      case 'a2hsclose': state.a2hs = false; stored(localStorage, 'reli-a2hs-seen', '1'); break;
+      case 'a2hsopen': state.a2hs = true; break;
+      case 'install':
+        installEvent.prompt();
+        installEvent.userChoice.then(function () { installEvent = null; state.a2hs = false; stored(localStorage, 'reli-a2hs-seen', '1'); render(); });
+        return;
       case 'lang': I.set(v); state.genre = 'Todos'; if (state.q.trim()) searchRemote(); break;
       case 'filters': state.showF = !state.showF; break;
       case 'genre': state.genre = v; break;

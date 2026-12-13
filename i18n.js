@@ -93,7 +93,13 @@
       errEmailTaken: 'Ese mail ya tiene cuenta en Reli. Entrá con tu contraseña.',
       errWeakPassword: 'La contraseña tiene que tener al menos 8 caracteres.', errInvalidEmail: 'Ese mail no parece válido.',
       errInvalidUsername: 'El usuario va de 3 a 20 caracteres: minúsculas, números y _.',
-      agoMin: 'hace {n} min', agoH: 'hace {n} h', yesterday: 'ayer', agoD: 'hace {n} días'
+      agoMin: 'hace {n} min', agoH: 'hace {n} h', yesterday: 'ayer', agoD: 'hace {n} días',
+      desktopVoice: 'Reli se disfruta más en el celu.', desktopText: 'Escaneá el código con la cámara del celu y seguí desde ahí.',
+      desktopQr: 'Código QR para abrir Reli en el celu', desktopAnyway: 'Seguir en la compu igual',
+      a2hsTitle: 'Tené a Reli a <em>mano</em>', a2hsVoice: 'Poneme en tu pantalla de inicio y me abrís como una app.',
+      a2hsIos1: 'Tocá el botón Compartir {icon} en Safari.', a2hsIos2: 'Elegí "Agregar a inicio".',
+      a2hsAndroid1: 'Tocá el menú {icon} arriba a la derecha en Chrome.', a2hsAndroid2: 'Elegí "Agregar a la pantalla principal" o "Instalar app".',
+      a2hs3: 'Confirmá y listo: Reli queda con tus otras apps.', a2hsInstall: 'Instalar Reli', a2hsLater: 'Ahora no', a2hsHelp: 'Agregar Reli a inicio'
     },
     en: {
       tagline: 'What you watched, what you want to watch and what your friends recommend.',
@@ -185,7 +191,13 @@
       errEmailTaken: 'That email already has a Reli account. Sign in with your password.',
       errWeakPassword: 'The password needs at least 8 characters.', errInvalidEmail: 'That email doesn\'t look right.',
       errInvalidUsername: 'Usernames are 3 to 20 characters: lowercase letters, numbers and _.',
-      agoMin: '{n} min ago', agoH: '{n} h ago', yesterday: 'yesterday', agoD: '{n} days ago'
+      agoMin: '{n} min ago', agoH: '{n} h ago', yesterday: 'yesterday', agoD: '{n} days ago',
+      desktopVoice: 'Reli is better on your phone.', desktopText: 'Scan the code with your phone camera and carry on there.',
+      desktopQr: 'QR code to open Reli on your phone', desktopAnyway: 'Keep going on this computer',
+      a2hsTitle: 'Keep Reli <em>handy</em>', a2hsVoice: 'Put me on your home screen and open me like an app.',
+      a2hsIos1: 'Tap the Share button {icon} in Safari.', a2hsIos2: 'Choose "Add to Home Screen".',
+      a2hsAndroid1: 'Tap the menu {icon} at the top right in Chrome.', a2hsAndroid2: 'Choose "Add to Home screen" or "Install app".',
+      a2hs3: 'Confirm and that\'s it: Reli sits with your other apps.', a2hsInstall: 'Install Reli', a2hsLater: 'Not now', a2hsHelp: 'Add Reli to home screen'
     },
     de: {
       tagline: 'Was du gesehen hast, was du sehen willst und was dir deine Freunde empfehlen.',
@@ -277,7 +289,13 @@
       errEmailTaken: 'Diese E-Mail hat schon ein Reli-Konto. Melde dich mit deinem Passwort an.',
       errWeakPassword: 'Das Passwort braucht mindestens 8 Zeichen.', errInvalidEmail: 'Diese E-Mail sieht nicht richtig aus.',
       errInvalidUsername: 'Benutzernamen haben 3 bis 20 Zeichen: Kleinbuchstaben, Zahlen und _.',
-      agoMin: 'vor {n} Min.', agoH: 'vor {n} Std.', yesterday: 'gestern', agoD: 'vor {n} Tagen'
+      agoMin: 'vor {n} Min.', agoH: 'vor {n} Std.', yesterday: 'gestern', agoD: 'vor {n} Tagen',
+      desktopVoice: 'Reli macht auf dem Handy mehr Spaß.', desktopText: 'Scanne den Code mit der Handykamera und mach dort weiter.',
+      desktopQr: 'QR-Code, um Reli auf dem Handy zu öffnen', desktopAnyway: 'Trotzdem am Computer weitermachen',
+      a2hsTitle: 'Reli immer <em>griffbereit</em>', a2hsVoice: 'Leg mich auf deinen Startbildschirm und öffne mich wie eine App.',
+      a2hsIos1: 'Tippe in Safari auf Teilen {icon}.', a2hsIos2: 'Wähle „Zum Home-Bildschirm“.',
+      a2hsAndroid1: 'Tippe in Chrome oben rechts auf das Menü {icon}.', a2hsAndroid2: 'Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
+      a2hs3: 'Bestätigen, fertig: Reli liegt bei deinen anderen Apps.', a2hsInstall: 'Reli installieren', a2hsLater: 'Jetzt nicht', a2hsHelp: 'Reli zum Startbildschirm hinzufügen'
     }
   };
 
