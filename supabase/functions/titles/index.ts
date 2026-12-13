@@ -156,7 +156,9 @@ Deno.serve(async (req) => {
       const { data: cached } = await admin
         .from("titles").select("*").eq("media_type", type).eq("tmdb_id", id).maybeSingle();
       const age = cached ? Date.now() - new Date(cached.updated_at).getTime() : Infinity;
-      if (cached && age < FRESH_DAYS * 86400e3) return reply({ title: cached });
+      // Titles cached before OMDB_KEY was set have no scores yet: fetch them again.
+      const missingScores = Boolean(Deno.env.get("OMDB_KEY")) && !cached?.ratings_fetched_at;
+      if (cached && age < FRESH_DAYS * 86400e3 && !missingScores) return reply({ title: cached });
 
       const fresh = await fetchTitle(type, id);
       const { data, error } = await admin.from("titles").upsert(fresh).select().single();
