@@ -68,7 +68,7 @@
     var season = m.season || 1;
     return {
       k: k, type: parts[0], id: +parts[1],
-      title: row.title_es || row.original_title || '…',
+      title: row['title_' + I.lang] || row.original_title || row.title_es || '…',
       year: row.year || '',
       poster: row.poster_path,
       kindLabel: parts[0] === 'tv' ? t('serie') : t('movie'),
@@ -218,7 +218,7 @@
     searchTimer = setTimeout(async function () {
       var seq = ++searchSeq;
       try {
-        var d = await call('titles', { action: 'search', query: q });
+        var d = await call('titles', { action: 'search', query: q, language: I.lang });
         if (seq !== searchSeq) return;
         d.results.forEach(function (r) {
           var k = keyOf(r);
@@ -661,7 +661,7 @@
     switch (a) {
       case 'tab': state.tab = v; window.scrollTo(0, 0); break;
       case 'type': state.type = v; break;
-      case 'lang': I.set(v); state.genre = 'Todos'; break;
+      case 'lang': I.set(v); state.genre = 'Todos'; if (state.q.trim()) searchRemote(); break;
       case 'filters': state.showF = !state.showF; break;
       case 'genre': state.genre = v; break;
       case 'plat': state.plat = v; break;

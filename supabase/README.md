@@ -6,7 +6,7 @@ Todo esto entra en el plan Free de Supabase.
 
 | Tabla | Para qué |
 | --- | --- |
-| `profiles` | Una por persona: nombre, usuario, emoji para puntuar, qué tiene Reli en la mano, país e idioma (ES/EN). |
+| `profiles` | Una por persona: nombre, usuario, emoji para puntuar, qué tiene Reli en la mano, país e idioma (ES/EN/DE). |
 | `invites` | Las invitaciones que mandó cada uno. Máximo 3 activas; cancelar una pendiente libera el lugar. |
 | `friendships` | Quién es amigo de quién. Se crea sola al aceptar una invitación, o con una solicitud aceptada. |
 | `friend_requests` | Solicitudes de amistad entre gente que ya está en Reli. |

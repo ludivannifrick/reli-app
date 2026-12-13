@@ -1,4 +1,4 @@
-// Interface strings in Spanish and English. Titles and synopses come from TMDB, not from here.
+// Interface strings in Spanish, English and German. Titles and synopses come from TMDB, not from here.
 // The chosen language is saved in the browser and set on <html lang>.
 (function () {
   'use strict';
@@ -148,6 +148,79 @@
       errLoad: 'Could not load the data: {e}', errLoadMine: 'Could not load your data.',
       errCancel: 'Could not cancel it: {e}', errInvite: 'Could not invite: {e}',
       agoMin: '{n} min ago', agoH: '{n} h ago', yesterday: 'yesterday', agoD: '{n} days ago'
+    },
+    de: {
+      tagline: 'Was du gesehen hast, was du sehen willst und was dir deine Freunde empfehlen.',
+      loginVoice: 'Komm rein, das Popcorn ist fertig.',
+      email: 'E-Mail', password: 'Passwort', login: 'Anmelden', loggingIn: 'Anmelden…',
+      inviteOnly: 'Reli geht nur mit Einladung. Frag einen Freund, ob er dich einlädt.',
+      badLogin: 'E-Mail oder Passwort falsch.',
+      loading: 'Lädt…',
+      welcome: '<em>Willkommen</em>!', welcomeVoice: 'Mach es dir bequem, das geht schnell.',
+      completeProfile: 'Füll dein Profil aus, um loszulegen.',
+      newPassword: 'Wähl ein Passwort (mindestens 8 Zeichen)',
+      yourName: 'Dein Name', username: 'Benutzername (damit dich deine Freunde finden)',
+      usernameHint: 'nur Kleinbuchstaben, Zahlen und _',
+      yourEmoji: 'Dein Bewertungs-Emoji', yourCountry: 'Dein Land', done: 'Fertig',
+      usernameTaken: 'Dieser Benutzername ist schon vergeben, probier einen anderen.',
+      myProfile: 'Mein Profil', myName: 'Mein Name', myEmoji: 'Mein Bewertungs-Emoji', myCountry: 'Mein Land',
+      countryHint: 'Dein Land ist der Standard für „Gesehen auf“ und dafür, wo du etwas schauen kannst.',
+      language: 'Sprache', logout: 'Abmelden',
+      pickEmoji: 'Wähl dein Emoji', pickEmojiNow: 'Emoji wählen, gerade {emoji}', change: 'Ändern', close: 'Schließen',
+      loadingEmojis: 'Emojis werden geladen…', emojiTooLong: 'Dieses Emoji ist zu lang für Reli, probier ein anderes.',
+      errEmojis: 'Die Emojis konnten nicht geladen werden. Prüf deine Verbindung und versuch es noch mal.',
+      search: 'Suchen', searchPlaceholder: 'Schon gesehen? Such eine Serie oder einen Film', clearSearch: 'Suche löschen',
+      all: 'Alle', series: 'Serien', movies: 'Filme', filters: 'Filter',
+      genre: 'Genre', platform: 'Plattform', allGenres: 'Alle', allPlatforms: 'Alle',
+      serie: 'Serie', movie: 'Film',
+      want: 'Will ich sehen', watching: 'Schaue ich', watched: 'Gesehen',
+      badgeWatched: 'Hast du gesehen', badgeWatching: 'Schaust du gerade', badgeWant: 'Auf deiner Liste', badgeNone: 'Noch nicht gesehen',
+      inLibrary: 'In deiner Videothek', inTmdb: 'Auf TMDB', searching: 'Suche läuft…',
+      typeMore: 'Gib mindestens zwei Buchstaben ein.', notFound: 'Nichts mit diesem Namen gefunden.',
+      notFoundVoice: 'Keine Ahnung. Und ich schaue alles.',
+      library: 'Meine Videothek', libraryTitle: 'Meine <em>Videothek</em>',
+      libStats: '{seen} gesehen · {watching} angefangen',
+      libEmptyVoice: 'Na, fangen wir mit etwas an?',
+      libEmpty: 'Hier ist noch nichts. Such oben eine Serie oder einen Film, den du gesehen hast, und markier ihn.',
+      watchingNow: 'Schaue ich gerade', seenList: 'Gesehen', wantList: 'Will ich sehen',
+      noneWithFilters: 'Nichts mit diesen Filtern.', open: '{title} öffnen', on: 'auf',
+      plusEp: '+1 Folge', of: 'von',
+      forYou: 'Für dich', forYouTitle: 'Für <em>dich</em>',
+      forYouSub: 'Was dir deine Freunde empfohlen haben.',
+      forYouEmptyVoice: 'Noch hat dir niemand was empfohlen. Ich auch nicht, hab ich vergessen.',
+      forYouEmpty: 'Wenn dir ein Freund eine Serie oder einen Film schickt, taucht er hier auf.',
+      recommendedBy: '{name} hat es dir empfohlen · {ago}',
+      friends: 'Freunde', friendsTitle: '<em>Freunde</em>', everyone: 'Alle', invite: 'Einladen',
+      inviteLeft: 'Einladen · noch {n} von 3', friendEmail: 'E-Mail deines Freundes', sending: 'Wird gesendet…',
+      accepted: 'Angenommen ✓', pending: 'Offen', cancel: 'zurückziehen',
+      inviteHint: 'Er bekommt eine E-Mail mit einem Link, um sein Konto anzulegen. Zieh eine offene Einladung zurück, um den Platz wiederzubekommen.',
+      wantsFriend: 'möchte mit dir befreundet sein', accept: 'Annehmen', reject: 'Ablehnen',
+      addExisting: 'Jemanden hinzufügen, der schon bei Reli ist', usernameNoAt: 'Benutzername, ohne @', ask: 'Anfragen',
+      requestHint: 'Er bekommt deine Anfrage, und ihr seid Freunde, sobald er sie annimmt.', waiting: 'Wartet',
+      noFriendsVoice: 'Allein schauen ist okay. Mit Freunden ist es besser.',
+      noFriends: 'Du hast noch keine Freunde bei Reli. Lade mit dem Knopf oben bis zu 3 Leute ein.',
+      noFeed: 'Deine Freunde haben noch nichts eingetragen.', noFeedFiltered: 'Deine Freunde haben mit diesen Filtern noch nichts eingetragen.',
+      isWatching: 'schaut gerade', saw: 'hat gesehen',
+      youRated: 'Du: {score}', youWatching: 'Du schaust es gerade', youDidnt: 'Du hast es nicht gesehen',
+      back: 'Zurück', myStatus: 'Mein Status', upTo: 'Ich bin bei',
+      nextSeason: 'Nächste Staffel', prevEp: 'Vorherige Folge', nextEp: 'Nächste Folge',
+      myRating: 'Meine Bewertung', rateN: '{n} von 5 geben',
+      watchedOn: 'Gesehen auf', country: 'Land', watchedOnHint: 'Das Land ist zuerst deins. Ändere es, wenn du es woanders gesehen hast.',
+      myTake: 'Was ich davon halte', myTakeHint: 'Schreib was für dich (oder deine Freunde)',
+      private: 'Nur für mich (für Freunde verborgen)', yourFriends: 'Deine Freunde',
+      whereToWatch: 'Wo du es in {country} schauen kannst', noStreaming: 'Keine Streaming-Daten für dein Land.',
+      recommend: 'Einem Freund empfehlen', noteOptional: 'Eine Notiz (optional)',
+      youSent: 'Du hast {title} an {names} geschickt.', credits: 'Daten von TMDB · Plattformen von JustWatch',
+      sections: 'Bereiche', newRecs: '{n} neu',
+      toastFriends: 'Ihr seid jetzt Freunde!', toastCancelled: 'Einladung zurückgezogen.',
+      toastSent: 'Erledigt, du hast es {name} geschickt.', alreadySent: 'Das hast du schon empfohlen.',
+      toastInvite: 'Erledigt, wir haben die Einladung an {email} geschickt.', toastRequest: 'Erledigt, du hast {name} eine Anfrage geschickt.',
+      toastAlreadyFriends: 'Du und {name} seid schon Freunde!',
+      notFoundUser: '@{name} nicht gefunden.', thatsYou: 'Dieser Benutzername bist du.',
+      errGeneric: 'Etwas ist schiefgelaufen. Versuch es noch mal.', errSearch: 'Die Suche bei TMDB hat nicht geklappt: {e}',
+      errLoad: 'Die Daten konnten nicht geladen werden: {e}', errLoadMine: 'Deine Daten konnten nicht geladen werden.',
+      errCancel: 'Konnte sie nicht zurückziehen: {e}', errInvite: 'Konnte nicht einladen: {e}',
+      agoMin: 'vor {n} Min.', agoH: 'vor {n} Std.', yesterday: 'gestern', agoD: 'vor {n} Tagen'
     }
   };
 
@@ -160,15 +233,28 @@
     10767: 'Talk show', 10768: 'War'
   };
 
+  var GENRES_DE = {
+    28: 'Action', 12: 'Abenteuer', 16: 'Animation', 35: 'Komödie', 80: 'Krimi', 99: 'Dokumentarfilm',
+    18: 'Drama', 10751: 'Familie', 14: 'Fantasy', 36: 'Historie', 27: 'Horror', 10402: 'Musik',
+    9648: 'Mystery', 10749: 'Liebesfilm', 878: 'Science-Fiction', 10770: 'TV-Film',
+    53: 'Thriller', 10752: 'Kriegsfilm', 37: 'Western', 10759: 'Action', 10762: 'Kinder',
+    10763: 'News', 10764: 'Reality', 10765: 'Science-Fiction', 10766: 'Soap',
+    10767: 'Talkshow', 10768: 'Krieg'
+  };
+  var LOCALES = { es: 'es-AR', en: 'en-US', de: 'de-DE' };
+
   var saved = null;
   try { saved = localStorage.getItem('reli-lang'); } catch (e) { /* private mode */ }
-  var lang = saved || ((navigator.language || 'es').slice(0, 2) === 'en' ? 'en' : 'es');
+  // Without a saved choice, use the first browser language Reli speaks, else Spanish.
+  var lang = STRINGS[saved] ? saved : ((navigator.languages || [navigator.language || 'es']).map(function (l) {
+    return String(l).slice(0, 2).toLowerCase();
+  }).filter(function (l) { return STRINGS[l]; })[0] || 'es');
 
   function apply() { document.documentElement.lang = lang; }
   apply();
 
   window.RELI_I18N = {
-    languages: [['es', 'ES', 'Español'], ['en', 'EN', 'English']],
+    languages: [['es', 'ES', 'Español'], ['en', 'EN', 'English'], ['de', 'DE', 'Deutsch']],
     get lang() { return lang; },
     set: function (next) {
       if (!STRINGS[next]) return;
@@ -180,10 +266,10 @@
       var s = STRINGS[lang][k] != null ? STRINGS[lang][k] : STRINGS.es[k] != null ? STRINGS.es[k] : k;
       return vars ? s.replace(/\{(\w+)\}/g, function (m, v) { return vars[v] != null ? vars[v] : m; }) : s;
     },
-    genre: function (id) { return lang === 'en' ? GENRES_EN[id] : window.RELI_DATA.genres[id]; },
+    genre: function (id) { return lang === 'en' ? GENRES_EN[id] : lang === 'de' ? GENRES_DE[id] : window.RELI_DATA.genres[id]; },
     country: function (code) {
       try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code); } catch (e) { return code; }
     },
-    locale: function () { return lang === 'en' ? 'en-US' : 'es-AR'; }
+    locale: function () { return LOCALES[lang]; }
   };
 })();
