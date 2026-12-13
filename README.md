@@ -6,7 +6,7 @@ Reli (de "recomendame una peli"): app personal para llevar registro de las serie
 
 Sitio estático (HTML, CSS y JS, sin build) conectado a Supabase:
 
-- Login con mail y contraseña. Solo se entra con invitación (3 por persona).
+- Login con mail y contraseña. Solo se entra con un link de invitación que se manda por WhatsApp (3 por persona).
 - Búsqueda de series y pelis en TMDB, con póster, géneros, temporadas y dónde verlas en tu país.
 - Estado (quiero verla, viendo, vista), episodio, puntaje con tu emoji, "La vi en" y comentarios, guardados en la base.
 - Amigos por invitación o por solicitud aceptada, con lo que vio cada uno.

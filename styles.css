@@ -241,3 +241,11 @@ emoji-picker {
   --button-hover-background: var(--sunken); --button-active-background: var(--selected);
   --category-font-color: var(--muted); --emoji-size: 1.6rem;
 }
+
+/* ---------- invitaciones por link ---------- */
+.invite-link { flex-direction: column; align-items: stretch; padding-top: 8px; border-top: 1px solid var(--line, #0001); }
+.invite-actions { display: flex; gap: 8px; }
+.invite-actions > * { flex: 1; }
+.wa-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; white-space: nowrap; padding: 0 12px; font-size: var(--font-size-small); }
+.invite-actions .ghost-btn { font-size: var(--font-size-small); }
+.auth-box > .link-btn.center { align-self: center; }
