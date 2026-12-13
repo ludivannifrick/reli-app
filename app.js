@@ -256,10 +256,72 @@
       (fromInvite ? '<label class="field"><span class="small">' + t('newPassword') + '</span><input class="text-input" type="password" name="password" minlength="8" autocomplete="new-password" required></label>' : '') +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" required value="' + esc(d.name != null ? d.name : me.name) + '"></label>' +
       '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username != null ? d.username : me.username || '') + '"></label>' +
-      '<div class="two"><label class="field"><span class="small">' + t('yourEmoji') + '</span><input class="text-input" name="emoji" maxlength="4" required value="' + esc(d.emoji != null ? d.emoji : me.emoji) + '"></label>' +
+      '<div class="two"><label class="field"><span class="small">' + t('yourEmoji') + '</span>' + emojiField(d.emoji || me.emoji, 'onboard') + '</label>' +
       '<label class="field"><span class="small">' + t('yourCountry') + '</span><select name="country">' + countryOptions(d.country || me.country) + '</select></label></div>' +
       (state.error ? '<div class="error">' + esc(state.error) + '</div>' : '') +
       '<button class="primary-btn" type="submit"' + (state.busy ? ' disabled' : '') + '>' + t('done') + '</button></form></div></div>';
+  }
+
+  function emojiField(value, where) {
+    return '<button type="button" class="text-input emoji-field" data-a="pickemoji" data-v="' + where + '" aria-label="' + t('pickEmojiNow', { emoji: esc(value) }) + '">' +
+      '<span class="emoji-now">' + esc(value) + '</span><span class="small">' + t('change') + '</span></button>' +
+      (where === 'onboard' ? '<input type="hidden" name="emoji" value="' + esc(value) + '">' : '');
+  }
+
+  // ---------- selector de emoji ----------
+  // emoji-picker-element se carga recién cuando alguien lo abre (gratis, desde jsDelivr),
+  // con la búsqueda y los textos en el idioma de la app.
+  var PICKER = 'https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.0';
+  var PICKER_DATA = 'https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.9.0/';
+  var pickerLib = {};
+  function loadPicker(lang) {
+    if (!pickerLib[lang]) {
+      pickerLib[lang] = Promise.all([import(PICKER + '/index.js'), import(PICKER + '/i18n/' + lang + '.js')])
+        .then(function (m) { return m[1].default; })
+        .catch(function (e) { delete pickerLib[lang]; throw e; });
+    }
+    return pickerLib[lang];
+  }
+
+  function openEmojiPicker(onPick) {
+    var modal = document.createElement('div');
+    modal.className = 'emoji-modal';
+    modal.innerHTML = '<div class="emoji-sheet" role="dialog" aria-modal="true" aria-labelledby="emoji-title">' +
+      '<div class="emoji-head"><b id="emoji-title">' + t('pickEmoji') + '</b><button type="button" class="icon-btn" data-close aria-label="' + t('close') + '">×</button></div>' +
+      '<div class="emoji-msg small" role="status">' + t('loadingEmojis') + '</div></div>';
+    document.body.appendChild(modal);
+    var sheet = modal.firstChild, msg = sheet.querySelector('.emoji-msg');
+    var back = document.activeElement;
+    function close() {
+      document.removeEventListener('keydown', onKey);
+      modal.remove();
+      if (back && back.isConnected) back.focus();
+    }
+    function onKey(e) { if (e.key === 'Escape') close(); }
+    document.addEventListener('keydown', onKey);
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-close]')) close(); });
+    sheet.querySelector('[data-close]').focus();
+
+    var lang = I.lang;
+    loadPicker(lang).then(function (strings) {
+      if (!modal.isConnected) return;
+      var picker = document.createElement('emoji-picker');
+      picker.locale = lang;
+      picker.dataSource = PICKER_DATA + lang + '/cldr/data.json';
+      picker.i18n = strings;
+      picker.addEventListener('emoji-click', function (e) {
+        var u = e.detail.unicode;
+        // La base guarda hasta 8 caracteres; algunos emojis compuestos (familias) se pasan.
+        if (!u || Array.from(u).length > 8) { msg.textContent = t('emojiTooLong'); msg.hidden = false; return; }
+        close();
+        onPick(u);
+      });
+      msg.hidden = true;
+      sheet.appendChild(picker);
+    }).catch(function (e) {
+      console.error(e);
+      msg.textContent = t('errEmojis');
+    });
   }
 
   function countryOptions(sel) {
@@ -277,7 +339,7 @@
         '<div class="label">' + t('myProfile') + ' · @' + esc(state.me.username) + '</div>' +
         '<label class="field"><span class="small">' + t('myName') + '</span><input class="text-input" data-a="myname" maxlength="40" value="' + esc(state.me.name) + '"></label>' +
         '<div class="two">' +
-        '<label class="field"><span class="small">' + t('myEmoji') + '</span><input class="text-input" data-a="emoji" maxlength="4" value="' + esc(state.me.emoji) + '"></label>' +
+        '<label class="field"><span class="small">' + t('myEmoji') + '</span>' + emojiField(state.me.emoji, 'profile') + '</label>' +
         '<label class="field"><span class="small">' + t('myCountry') + '</span><select data-a="mycountry">' + countryOptions(state.me.country) + '</select></label>' +
         '</div><div class="small">' + t('countryHint') + '</div>' +
         '<div class="field"><span class="small">' + t('language') + '</span>' + langSwitch() + '</div>' +
@@ -604,6 +666,15 @@
       case 'genre': state.genre = v; break;
       case 'plat': state.plat = v; break;
       case 'profile': state.showProfile = !state.showProfile; break;
+      case 'pickemoji':
+        // En el registro no re-renderizamos: se perderían los campos ya escritos.
+        openEmojiPicker(function (u) {
+          if (v === 'profile') { saveProfile({ emoji: u }); render(); return; }
+          el.querySelector('.emoji-now').textContent = u;
+          el.setAttribute('aria-label', t('pickEmojiNow', { emoji: u }));
+          el.form.elements.emoji.value = u;
+        });
+        return;
       case 'logout': sb.auth.signOut(); return;
       case 'clearq': state.q = ''; state.results = null; break;
       case 'open': openTitle(k, el.dataset.rec); return;
@@ -679,7 +750,6 @@
     else if (a === 'comment') saveEntry(state.open, { comment: t.value.trim() || null });
     else if (a === 'private') saveEntry(state.open, { is_private: t.checked });
     else if (a === 'mycountry') { saveProfile({ country: t.value }); render(); }
-    else if (a === 'emoji' && t.value.trim()) { saveProfile({ emoji: t.value.trim() }); render(); }
     else if (a === 'myname' && t.value.trim()) { saveProfile({ name: t.value.trim() }); }
   });
 
