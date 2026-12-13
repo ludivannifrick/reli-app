@@ -118,6 +118,7 @@ create table if not exists public.entries (
   watched_country  char(2) check (watched_country ~ '^[A-Z]{2}$'), -- "La vi en": país
   comment          text check (char_length(comment) <= 2000),
   is_private       boolean not null default false,
+  watched_with     uuid[] not null default '{}',                  -- "La vi con": amigos
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now(),
   primary key (user_id, media_type, tmdb_id),
@@ -128,6 +129,7 @@ create index if not exists entries_feed on public.entries (updated_at desc);
 -- Para bases creadas antes de "¿Te gustó?" y las etiquetas (2026-12).
 alter table public.entries add column if not exists verdict text check (verdict in ('yes', 'meh', 'no'));
 alter table public.entries add column if not exists tag text check (tag ~ '^[a-z_]{1,30}$');
+alter table public.entries add column if not exists watched_with uuid[] not null default '{}';
 
 -- "Mirá esta": recomendaciones entre amigos.
 create table if not exists public.recommendations (
@@ -370,6 +372,32 @@ as $$
 $$;
 revoke all on function public.remove_friend(uuid) from public, anon;
 grant execute on function public.remove_friend(uuid) to authenticated;
+
+-- "La vi con": suma el título a la videoteca de un amigo con quien lo vi.
+-- Si no lo tenía, se crea con mi estado; si lo tenía en "quiero verla", pasa a mi estado.
+-- En los dos casos quedo anotado en su watched_with. Lo demás de su entrada no se toca.
+create or replace function public.share_watch(p_friend uuid, p_media_type text, p_tmdb_id integer, p_status text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or p_friend = auth.uid() or not public.is_friend(p_friend)
+     or p_status not in ('watching', 'watched') then
+    raise exception 'Reli: invalid request';
+  end if;
+  insert into public.entries (user_id, media_type, tmdb_id, status, watched_with, watched_country)
+  select p_friend, p_media_type, p_tmdb_id, p_status, array[auth.uid()], p.country
+    from public.profiles p where p.id = p_friend
+  on conflict (user_id, media_type, tmdb_id) do update
+    set status = case when entries.status = 'want' then excluded.status else entries.status end,
+        watched_with = case when auth.uid() = any(entries.watched_with) then entries.watched_with
+                            else entries.watched_with || auth.uid() end;
+end;
+$$;
+revoke all on function public.share_watch(uuid, text, integer, text) from public, anon;
+grant execute on function public.share_watch(uuid, text, integer, text) to authenticated;
 
 -- ============================================================
 -- Reglas de acceso (RLS)
