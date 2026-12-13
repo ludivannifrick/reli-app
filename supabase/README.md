@@ -34,5 +34,6 @@ Mis amigos ven mi perfil y lo que marqué (menos lo privado). Nadie más.
    - Gmail deja mandar unos 500 mails por día; en Authentication > Rate Limits alcanza con 30 por hora.
 5. **Texto del mail**: Authentication > Emails > Templates > Invite user. Asunto "Te invitaron a Reli 🍿" y el cuerpo de `templates/invite.html`.
 6. **Adónde lleva el link**: Authentication > URL Configuration > Site URL = la dirección de Reli en Vercel.
-7. **Función de invitaciones**: Edge Functions > Deploy a new function > Via Editor, nombre `send-invite`, pegar `functions/send-invite/index.ts`, Deploy. Dejar "Verify JWT" prendido.
-8. **Tu cuenta (la primera)**: Authentication > Users > Add user > Create new user, con tu mail y contraseña y "Auto Confirm User". Es la única que entra sin invitación.
+7. **Claves de las APIs**: Edge Functions > Secrets. `TMDB_TOKEN` = el "API Read Access Token" de TMDB (obligatoria). `OMDB_KEY` = la clave de omdbapi.com (opcional, suma los puntajes de IMDb y Rotten Tomatoes).
+8. **Funciones**: Edge Functions > Deploy a new function > Via Editor, una por carpeta de `functions/`: `titles` (busca en TMDB y guarda los títulos) y `send-invite` (invitaciones). Pegar el `index.ts` de cada una y Deploy. Dejar "Verify JWT" prendido.
+9. **Tu cuenta (la primera)**: Authentication > Users > Add user > Create new user, con tu mail y contraseña y "Auto Confirm User". Es la única que entra sin invitación.
