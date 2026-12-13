@@ -3,6 +3,7 @@
 set -e
 rm -rf site
 mkdir -p site
-cp index.html app.js data.js styles.css site/
+cp index.html config.js data.js i18n.js app.js tokens.css styles.css site/
+cp -R assets site/
 cd design-system
 npm run build-storybook -- --quiet --output-dir ../site/design-system
