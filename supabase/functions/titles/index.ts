@@ -18,7 +18,11 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const FRESH_DAYS = 7;
-const LOCALES: Record<string, string> = { es: "es-AR", en: "en-US", de: "de-DE" };
+// Spanish is Latin American: TMDB rarely has es-AR titles and falls back to Spain's,
+// while es-MX is the regional Latin American release name.
+const LOCALES: Record<string, string> = { es: "es-MX", en: "en-US", de: "de-DE" };
+// Cached titles older than this are fetched again (bumped when the stored fields change).
+const CACHE_SINCE = "2026-12-14T00:00:00Z";
 
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -89,13 +93,20 @@ function slimProviders(results: Record<string, Record<string, unknown>> = {}) {
 
 async function fetchTitle(type: "tv" | "movie", id: number) {
   const d = await tmdb(`/${type}/${id}`, {
-    language: "es-AR",
+    language: "es-MX",
     append_to_response: "external_ids,watch/providers,translations",
   });
   // Translated titles; TMDB leaves them empty when they match the original.
   const translated = (lang: string) => {
     const tr = (d.translations?.translations ?? []).find(
       (t: { iso_639_1: string }) => t.iso_639_1 === lang,
+    );
+    return tr?.data?.title || tr?.data?.name || null;
+  };
+  // Argentine title first, then Latin American, then whatever TMDB gave for Spanish.
+  const spanish = (country: string) => {
+    const tr = (d.translations?.translations ?? []).find(
+      (t: { iso_639_1: string; iso_3166_1: string }) => t.iso_639_1 === "es" && t.iso_3166_1 === country,
     );
     return tr?.data?.title || tr?.data?.name || null;
   };
@@ -110,7 +121,7 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
   return {
     media_type: type,
     tmdb_id: id,
-    title_es: d.title ?? d.name ?? null,
+    title_es: spanish("AR") ?? spanish("MX") ?? d.title ?? d.name ?? null,
     title_en: translated("en"),
     title_de: translated("de"),
     original_title: d.original_title ?? d.original_name ?? null,
@@ -214,7 +225,8 @@ Deno.serve(async (req) => {
       const age = cached ? Date.now() - new Date(cached.updated_at).getTime() : Infinity;
       // Titles cached before OMDB_KEY was set have no scores yet: fetch them again.
       const missingScores = Boolean(Deno.env.get("OMDB_KEY")) && !cached?.ratings_fetched_at;
-      if (cached && age < FRESH_DAYS * 86400e3 && !missingScores) return reply({ title: cached });
+      const outdated = cached && new Date(cached.updated_at).getTime() < Date.parse(CACHE_SINCE);
+      if (cached && age < FRESH_DAYS * 86400e3 && !missingScores && !outdated) return reply({ title: cached });
 
       const fresh = await fetchTitle(type, id);
       const { data, error } = await admin.from("titles").upsert(fresh).select().single();
