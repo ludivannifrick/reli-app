@@ -109,6 +109,8 @@ create table if not exists public.entries (
   media_type       text not null,
   tmdb_id          integer not null,
   status           text not null default 'want' check (status in ('want', 'watching', 'watched', 'dropped')),
+  verdict          text check (verdict in ('yes', 'meh', 'no')),  -- "¿Te gustó?"
+  tag              text check (tag ~ '^[a-z_]{1,30}$'),            -- una etiqueta, la lista vive en la app
   rating           smallint check (rating between 1 and 5),
   season           smallint check (season >= 0),
   episode          smallint check (episode >= 0),
@@ -122,6 +124,10 @@ create table if not exists public.entries (
   foreign key (media_type, tmdb_id) references public.titles (media_type, tmdb_id)
 );
 create index if not exists entries_feed on public.entries (updated_at desc);
+
+-- Para bases creadas antes de "¿Te gustó?" y las etiquetas (2026-12).
+alter table public.entries add column if not exists verdict text check (verdict in ('yes', 'meh', 'no'));
+alter table public.entries add column if not exists tag text check (tag ~ '^[a-z_]{1,30}$');
 
 -- "Mirá esta": recomendaciones entre amigos.
 create table if not exists public.recommendations (

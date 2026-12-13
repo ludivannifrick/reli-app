@@ -21,7 +21,7 @@
     return {
       ready: false, session: null, me: null, onboarding: false, busy: false, error: '', draft: {}, inviteInfo: null,
       tab: 'lib', q: '', type: 'todo', genre: 'Todos', plat: 'Todas',
-      showF: false, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
+      showF: false, verdict: null, tag: null, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
       titles: {},     // "tv:123" -> fila de titles
       mine: {},       // "tv:123" -> mi fila de entries
       friendsEntries: [],
@@ -81,13 +81,27 @@
       rt: row.rt_score != null ? row.rt_score + '%' : '—',
       providers: ((row.providers || {})[state.me.country] || {}),
       seasons: seasons,
-      status: m.status || null, rating: m.rating || 0,
+      status: m.status || null, rating: m.rating || 0, verdict: m.verdict || null, tag: m.tag || null,
       season: season, ep: m.episode || 1, eps: seasons[season] || null,
       platform: m.watched_on || '', country: m.watched_country || '',
       comment: m.comment || '', isPrivate: !!m.is_private, updated: m.updated_at
     };
   }
   function streaming(x) { return x.providers.flatrate || x.providers.free || x.providers.ads || []; }
+  // "¿Te gustó?" and one tag per title. Tags depend on the answer; labels are in i18n.js (tag_<key>).
+  var TAGS = {
+    yes: ['rewatch', 'popcorn', 'mindblown', 'cried'],
+    meh: ['passtime', 'long', 'overrated'],
+    no: ['enemy', 'dropped', 'slept']
+  };
+  var VERDICT_ICON = { yes: '👍', meh: '😐', no: '👎' };
+  function tagLabel(tag) { return tag ? t('tag_' + tag) : ''; }
+  // What a person thought, in a few words: "👍 Pochoclera".
+  function take(e) {
+    if (!e || !e.verdict) return '';
+    return VERDICT_ICON[e.verdict] + ' ' + (e.tag ? tagLabel(e.tag) : t('verdict_' + e.verdict));
+  }
+
   function passes(x) {
     if (state.type === 'serie' && x.type !== 'tv') return false;
     if (state.type === 'pelicula' && x.type !== 'movie') return false;
@@ -413,7 +427,7 @@
   }
 
   function badgeFor(x) {
-    if (x.status === 'watched') return [t('badgeWatched') + (x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
+    if (x.status === 'watched') return [t('badgeWatched') + (x.verdict ? ' · ' + take(x) : x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
     if (x.status === 'watching') return [t('badgeWatching') + (x.type === 'tv' ? ' · T' + x.season + '·E' + x.ep : ''), true];
     if (x.status === 'want') return [t('badgeWant'), false];
     return [t('badgeNone'), false];
@@ -442,12 +456,35 @@
     return h;
   }
 
+  // Chips to filter what I watched by "¿Te gustó?" and then by tag.
+  function takeFilters(items) {
+    var seen = items.filter(function (x) { return x.status === 'watched'; });
+    if (!seen.some(function (x) { return x.verdict; })) return '';
+    var h = '<div class="chips noscroll take-filter">' + [''].concat(['yes', 'meh', 'no']).map(function (v) {
+      return '<button class="chip" data-a="verdictf" data-v="' + v + '" aria-pressed="' + ((state.verdict || '') === v) + '">' +
+        (v ? VERDICT_ICON[v] + ' ' + t('verdict_' + v) : t('anyVerdict')) + '</button>';
+    }).join('') + '</div>';
+    if (state.verdict) {
+      var used = TAGS[state.verdict].filter(function (tg) { return seen.some(function (x) { return x.tag === tg; }); });
+      if (used.length) {
+        h += '<div class="chips noscroll take-filter">' + [''].concat(used).map(function (tg) {
+          return '<button class="chip" data-a="tagf" data-v="' + tg + '" aria-pressed="' + ((state.tag || '') === tg) + '">' + (tg ? esc(tagLabel(tg)) : t('allTags')) + '</button>';
+        }).join('') + '</div>';
+      }
+    }
+    return h;
+  }
+
   function libView() {
     var items = Object.keys(state.mine).map(view)
       .sort(function (a, b) { return (b.updated || '') < (a.updated || '') ? -1 : 1; });
     var f = items.filter(passes);
     var watching = f.filter(function (x) { return x.status === 'watching'; });
-    var seen = f.filter(function (x) { return x.status === 'watched'; });
+    var seen = f.filter(function (x) {
+      return x.status === 'watched' && (!state.verdict || x.verdict === state.verdict) && (!state.tag || x.tag === state.tag);
+    });
+    // Filtering by what I thought works as a ranking: best scored first.
+    if (state.verdict) seen.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
     var want = f.filter(function (x) { return x.status === 'want'; });
     var nSeen = items.filter(function (x) { return x.status === 'watched'; }).length;
     var nW = items.filter(function (x) { return x.status === 'watching'; }).length;
@@ -464,11 +501,12 @@
           (x.type === 'tv' ? '<button class="ghost-btn" data-a="ep" data-id="' + x.k + '" data-v="1">' + t('plusEp') + '</button>' : '') + '</div>';
       }).join('') + '</div>';
     }
-    h += '<div class="section"><div class="label">' + t('seenList') + '</div>';
+    h += '<div class="section"><div class="label">' + t('seenList') + '</div>' + takeFilters(items);
     h += seen.length ? '<div class="grid">' + seen.map(function (x) {
       return '<button class="grid-item" data-a="open" data-id="' + x.k + '">' +
         poster(x, '', { tag: '<span class="tag">' + x.kindLabel + '</span>', text: '<span class="tag">' + x.kindLabel + '</span><span>' + esc(x.title) + '</span>' }) +
-        score(state.me.emoji, x.rating) + '</button>';
+        (x.verdict ? '<span class="take">' + esc(take(x)) + '</span>' : '') +
+        (x.rating ? score(state.me.emoji, x.rating) : '') + '</button>';
     }).join('') + '</div>' : '<div class="empty">' + t('noneWithFilters') + '</div>';
     h += '</div>';
     if (want.length) {
@@ -577,7 +615,7 @@
       return '<div class="feed-card"><div class="feed-head"><span class="face-sm">' + esc(fr.emoji) + '</span>' +
         '<div class="feed-text"><b>' + esc(fr.name) + '</b> ' + verb + ' <b>' + esc(x.title) + '</b></div><div class="small">' + ago(e.updated_at) + '</div></div>' +
         '<button class="feed-item" data-a="open" data-id="' + x.k + '">' + poster(x, 'swatch', { text: '' }) +
-        '<span class="body" style="display:flex;flex-direction:column;gap:4px">' + (e.rating ? score(fr.emoji, e.rating) : '') +
+        '<span class="body" style="display:flex;flex-direction:column;gap:4px">' + (e.verdict ? '<span class="take">' + esc(take(e)) + '</span>' : '') + (e.rating ? score(fr.emoji, e.rating) : '') +
         (e.comment ? '<span class="quote">“' + esc(e.comment) + '”</span>' : '') +
         '<span class="small">' + esc(mine) + '</span></span></button></div>';
     }).join('');
@@ -611,6 +649,16 @@
     }
 
     if (x.status === 'watched' || x.status === 'watching') {
+      h += '<div class="field"><div class="label">' + t('liked') + '</div><div class="status-row">' +
+        ['yes', 'meh', 'no'].map(function (v) {
+          return '<button data-a="verdict" data-v="' + v + '" aria-pressed="' + (x.verdict === v) + '">' + VERDICT_ICON[v] + ' ' + t('verdict_' + v) + '</button>';
+        }).join('') + '</div></div>';
+      if (x.verdict) {
+        h += '<div class="field"><div class="label">' + t('sumUp') + '</div><div class="chips">' +
+          TAGS[x.verdict].map(function (tg) {
+            return '<button class="chip" data-a="tag" data-v="' + tg + '" aria-pressed="' + (x.tag === tg) + '">' + esc(tagLabel(tg)) + '</button>';
+          }).join('') + '</div></div>';
+      }
       h += '<div class="field"><div class="label">' + t('myRating') + '</div><div class="rate">' +
         [1, 2, 3, 4, 5].map(function (n) {
           return '<button class="' + (n <= x.rating ? 'on' : '') + '" data-a="rate" data-v="' + n + '" aria-label="' + t('rateN', { n: n }) + '">' + esc(state.me.emoji) + '</button>';
@@ -631,6 +679,7 @@
         var fr = friend(e.user_id);
         return '<div class="friend-rate"><span class="face-sm">' + esc(fr.emoji) + '</span><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(fr.name) + '</b>' + (e.rating ? score(fr.emoji, e.rating) : '<span class="small">' + t(e.status) + '</span>') + '</div>' +
+          (e.verdict ? '<span class="take">' + esc(take(e)) + '</span>' : '') +
           (e.comment ? '<div class="quote plain">“' + esc(e.comment) + '”</div>' : '') + '</div></div>';
       }).join('') + '</div>';
     }
@@ -786,7 +835,14 @@
         if ((v === 'watched' || v === 'watching') && !x.country) patch.watched_country = state.me.country;
         if (v === 'watching' && x.type === 'tv' && !state.mine[k]) { patch.season = 1; patch.episode = 1; }
         saveEntry(k, patch); return;
-      case 'rate': saveEntry(k, { rating: +v }); return;
+      case 'rate': saveEntry(k, { rating: view(k).rating === +v ? null : +v }); return;
+      case 'verdict':
+        x = view(k);
+        if (x.verdict === v) { saveEntry(k, { verdict: null, tag: null }); return; }
+        saveEntry(k, { verdict: v, tag: TAGS[v].indexOf(x.tag) >= 0 ? x.tag : null }); return;
+      case 'tag': saveEntry(k, { tag: view(k).tag === v ? null : v }); return;
+      case 'verdictf': state.verdict = v || null; state.tag = null; break;
+      case 'tagf': state.tag = v || null; break;
       case 'ep':
         x = view(k);
         var ep = x.ep + (+v), season = x.season;
