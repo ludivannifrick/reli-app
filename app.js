@@ -7,15 +7,19 @@
   var IMG = 'https://image.tmdb.org/t/p/w342';
   var ART = 'assets/';
 
-  // Read before the client clears the hash: an invite link lands here signed in.
-  var fromInvite = /type=invite/.test(location.hash);
+  // An invite link opens the app with ?i=<token>.
+  var inviteToken = new URLSearchParams(location.search).get('i');
+  function dropInviteFromUrl() {
+    inviteToken = null;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
+  }
   var sb = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
 
   // ---------- estado ----------
   var state;
   function fresh() {
     return {
-      ready: false, session: null, me: null, onboarding: false, busy: false, error: '', draft: {},
+      ready: false, session: null, me: null, onboarding: false, busy: false, error: '', draft: {}, inviteInfo: null,
       tab: 'lib', q: '', type: 'todo', genre: 'Todos', plat: 'Todas',
       showF: false, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
       titles: {},     // "tv:123" -> fila de titles
@@ -247,13 +251,34 @@
       '</form><div class="small center">' + t('inviteOnly') + '</div></div></div>';
   }
 
+  function signupView() {
+    var info = state.inviteInfo, d = state.draft;
+    var h = '<div class="shell auth"><div class="auth-box">' +
+      '<div class="auth-top">' + brand(true) + langSwitch() + '</div>';
+    if (!info) return h + '<div class="sub">' + t('loading') + '</div></div></div>';
+    if (!info.valid) {
+      return h + reliSays(t('inviteInvalid'), '', 'reli-icono.svg') +
+        '<button class="ghost-btn" data-a="gologin">' + t('haveAccount') + '</button></div></div>';
+    }
+    return h + '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-sentado-pochoclo.svg" alt="">' +
+      '<h1>' + esc(t('invitedBy', { name: info.inviter_emoji + ' ' + info.inviter_name })) + '</h1>' +
+      '<p class="voice">' + t('signupVoice') + '</p><p class="sub">' + t('signupSub') + '</p></section>' +
+      '<form class="auth-form" data-form="signup">' +
+      '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" autocomplete="given-name" required value="' + esc(d.name || '') + '"></label>' +
+      '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" autocapitalize="none" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username || '') + '"></label>' +
+      '<label class="field"><span class="small">' + t('yourEmail') + '</span><input class="text-input" type="email" name="email" autocomplete="email" required value="' + esc(d.email || '') + '"></label>' +
+      '<label class="field"><span class="small">' + t('newPassword') + '</span><input class="text-input" type="password" name="password" minlength="8" autocomplete="new-password" required></label>' +
+      (state.error ? '<div class="error">' + esc(state.error) + '</div>' : '') +
+      '<button class="primary-btn" type="submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? t('creatingAccount') : t('createAccount')) + '</button>' +
+      '</form><button class="link-btn center" data-a="gologin">' + t('haveAccount') + '</button></div></div>';
+  }
+
   function onboardingView() {
     var me = state.me, d = state.draft;
     return '<div class="shell auth"><div class="auth-box">' +
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
       '<h1>' + t('welcome') + '</h1><p class="voice">' + t('welcomeVoice') + '</p><div class="sub">' + t('completeProfile') + '</div>' +
       '<form class="auth-form" data-form="onboard">' +
-      (fromInvite ? '<label class="field"><span class="small">' + t('newPassword') + '</span><input class="text-input" type="password" name="password" minlength="8" autocomplete="new-password" required></label>' : '') +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" required value="' + esc(d.name != null ? d.name : me.name) + '"></label>' +
       '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username != null ? d.username : me.username || '') + '"></label>' +
       '<div class="two"><label class="field"><span class="small">' + t('yourEmoji') + '</span>' + emojiField(d.emoji || me.emoji, 'onboard') + '</label>' +
@@ -454,21 +479,34 @@
     }).join('');
   }
 
+  function inviteUrl(token) { return location.origin + location.pathname + '?i=' + token; }
+
   function inviteView() {
-    var used = state.invites.filter(function (i) { return i.status !== 'cancelled'; });
-    var left = Math.max(0, 3 - used.length);
+    var now = Date.now();
+    var shown = state.invites.filter(function (i) { return i.status !== 'cancelled'; });
+    var active = shown.filter(function (i) { return i.status === 'accepted' || new Date(i.expires_at).getTime() > now; });
+    var left = Math.max(0, 3 - active.length);
     var h = '<div class="panel"><div class="label">' + t('inviteLeft', { n: left }) + '</div>';
     if (left) {
-      h += '<form class="invite-form" data-form="invite"><input class="text-input" type="email" name="email" placeholder="' + esc(t('friendEmail')) + '" required>' +
-        '<button class="primary-btn" type="submit"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? t('sending') : t('invite')) + '</button></form>';
+      h += '<button class="primary-btn" data-a="newinvite"' + (state.busy ? ' disabled' : '') + '>' + (state.busy ? t('creating') : t('newInviteLink')) + '</button>';
     }
-    h += used.map(function (i) {
-      return '<div class="invite-row"><span>' + esc(i.email) + '</span>' +
-        (i.status === 'accepted' ? '<span class="small">' + t('accepted') + '</span>' :
-          '<span class="small">' + t('pending') + ' · <button class="link-btn" data-a="cancelinvite" data-v="' + i.id + '">' + t('cancel') + '</button></span>') + '</div>';
+    h += shown.map(function (i) {
+      if (i.status === 'accepted') {
+        var who = state.people[i.invitee_id];
+        return '<div class="invite-row"><span class="small">' + (who ? esc(t('joined', { name: who.name })) : t('accepted')) + '</span></div>';
+      }
+      if (new Date(i.expires_at).getTime() <= now) {
+        return '<div class="invite-row"><span class="small">' + t('expired') + ' · ' + esc(ago(i.created_at)) + '</span></div>';
+      }
+      var wa = 'https://wa.me/?text=' + encodeURIComponent(t('inviteMsg', { url: inviteUrl(i.token) }));
+      return '<div class="invite-row invite-link"><span class="small">' + t('pending') + ' · ' + esc(ago(i.created_at)) +
+        ' · <button class="link-btn" data-a="cancelinvite" data-v="' + i.id + '">' + t('cancel') + '</button></span>' +
+        '<span class="invite-actions"><a class="primary-btn wa-btn" href="' + wa + '" target="_blank" rel="noopener">' + t('sendWhatsApp') + '</a>' +
+        '<button class="ghost-btn" data-a="copyinvite" data-v="' + esc(i.token) + '">' + t('copyLink') + '</button></span></div>';
     }).join('');
     return h + '<div class="small">' + t('inviteHint') + '</div></div>';
   }
+
 
   function requestsView() {
     var uid = state.me.id;
@@ -615,7 +653,7 @@
       ? { id: active.id, value: active.value, start: active.selectionStart, end: active.selectionEnd } : null;
     var html;
     if (!state.ready) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '</div></div>';
-    else if (!state.session) html = loginView();
+    else if (!state.session) html = inviteToken ? signupView() : loginView();
     else if (!state.me) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '<div class="sub">' + t('loading') + '</div></div></div>';
     else if (state.onboarding) html = onboardingView();
     else {
@@ -698,10 +736,28 @@
           });
         return;
       case 'cancelinvite':
-        call('send-invite', { action: 'cancel', invite_id: v })
-          .then(function () { state.invites = state.invites.map(function (i) { return i.id === v ? Object.assign({}, i, { status: 'cancelled' }) : i; }); toast(t('toastCancelled')); })
-          .catch(function (e) { fail(t('errCancel', { e: e })); });
+        sb.rpc('cancel_invite', { p_invite: v }).then(function (r) {
+          if (r.error) return fail(t('errCancel', { e: r.error.message }));
+          state.invites = state.invites.map(function (i) { return i.id === v ? Object.assign({}, i, { status: 'cancelled' }) : i; });
+          toast(t('toastCancelled'));
+        });
         return;
+      case 'newinvite':
+        state.busy = true; render();
+        sb.rpc('reserve_invite').then(function (r) {
+          state.busy = false;
+          if (r.error) return fail(t('errInvite', { e: r.error.message.replace(/^Reli: /, '') }));
+          state.invites.push(r.data);
+          render();
+        });
+        return;
+      case 'copyinvite':
+        var link = inviteUrl(v);
+        (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
+          .then(function () { toast(t('toastCopied')); })
+          .catch(function () { window.prompt(t('copyLink'), link); });
+        return;
+      case 'gologin': dropInviteFromUrl(); state.error = ''; state.draft = {}; break;
       case 'status':
         x = view(k);
         if (x.status === v) { removeEntry(k); return; }
@@ -756,18 +812,13 @@
   root.addEventListener('submit', async function (ev) {
     ev.preventDefault();
     var form = ev.target, f = new FormData(form), kind = form.dataset.form;
-    if (kind === 'login' || kind === 'onboard') { state.draft = {}; f.forEach(function (v, k) { if (k !== 'password') state.draft[k] = v; }); }
+    if (kind === 'login' || kind === 'onboard' || kind === 'signup') { state.draft = {}; f.forEach(function (v, k) { if (k !== 'password') state.draft[k] = v; }); }
     state.busy = true; state.error = ''; render();
     try {
       if (kind === 'login') {
         var r = await sb.auth.signInWithPassword({ email: f.get('email'), password: f.get('password') });
         if (r.error) state.error = r.error.status === 400 ? t('badLogin') : r.error.message;
       } else if (kind === 'onboard') {
-        if (f.get('password')) {
-          var p = await sb.auth.updateUser({ password: f.get('password') });
-          if (p.error) throw p.error.message;
-          fromInvite = false;
-        }
         var patch = { name: f.get('name').trim(), username: f.get('username').trim().toLowerCase(), emoji: f.get('emoji').trim(), country: f.get('country') };
         var u = await sb.from('profiles').update(patch).eq('id', state.me.id);
         if (u.error) throw u.error.code === '23505' ? t('usernameTaken') : u.error.message;
@@ -785,16 +836,26 @@
         toast(t(req.data === 'friends' ? 'toastAlreadyFriends' : 'toastRequest', { name: person.name }));
         state.draft = {};
         await loadAll();
-      } else if (kind === 'invite') {
-        var email = f.get('email').trim().toLowerCase();
-        await call('send-invite', { email: email });
-        var inv = await sb.from('invites').select('*').order('created_at');
-        if (!inv.error) state.invites = inv.data;
-        toast(t('toastInvite', { email: email }));
+      } else if (kind === 'signup') {
+        var signupEmail = f.get('email').trim().toLowerCase();
+        try {
+          await call('redeem-invite', {
+            token: inviteToken, email: signupEmail, password: f.get('password'),
+            name: f.get('name').trim(), username: f.get('username').trim().toLowerCase()
+          });
+        } catch (code) {
+          var known = { invalid_invite: 'inviteInvalid', email_taken: 'errEmailTaken', weak_password: 'errWeakPassword',
+            invalid_email: 'errInvalidEmail', invalid_username: 'errInvalidUsername', username_taken: 'usernameTaken' };
+          if (code === 'invalid_invite') state.inviteInfo = { valid: false };
+          throw known[code] ? t(known[code]) : code;
+        }
+        dropInviteFromUrl();
+        state.draft = {};
+        var s2 = await sb.auth.signInWithPassword({ email: signupEmail, password: f.get('password') });
+        if (s2.error) throw s2.error.message;
       }
     } catch (e) {
-      if (kind === 'invite') fail(t('errInvite', { e: e }));
-      else if (kind === 'addfriend') fail(String(e));
+      if (kind === 'addfriend') fail(String(e));
       else state.error = String(e);
     }
     state.busy = false;
@@ -811,16 +872,23 @@
     if (!session) {
       loadedFor = null;
       state = fresh(); state.ready = true; render();
+      if (inviteToken) {
+        sb.rpc('invite_info', { p_token: inviteToken }).then(function (res) {
+          state.inviteInfo = (res.data && res.data[0]) || { valid: false };
+          render();
+        });
+      }
       return;
     }
     state.session = session;
+    if (inviteToken) { dropInviteFromUrl(); setTimeout(function () { toast(t('alreadyIn')); }, 0); }
     if (loadedFor === session.user.id) return;
     loadedFor = session.user.id;
     state.ready = true; render();
     // Fuera del callback: supabase-js pide no esperar otras llamadas acá adentro.
     setTimeout(function () {
       loadAll().then(function () {
-        state.onboarding = fromInvite || !state.me.username;
+        state.onboarding = !state.me.username;
         render();
       }).catch(function (e) {
         fail(t('errLoadMine') + (e && e.message ? ' ' + e.message : ''));

@@ -6,8 +6,9 @@
 --   * La primera cuenta (Lu) se crea a mano desde el panel y no necesita invitación.
 --   * Cada persona puede tener hasta 3 invitaciones activas (pendientes o aceptadas).
 --     Cancelar una pendiente libera el lugar.
---   * Invitar = la función send-invite manda un mail con un link. Ese link crea
---     la cuenta (auth user) y, al aceptarlo, inviter e invitado quedan como amigos.
+--   * Invitar = la app crea un link de un solo uso (vence en 7 días) que se
+--     comparte por WhatsApp. Quien lo abre crea su cuenta con la función
+--     redeem-invite, sin mails, y queda como amigo de quien lo invitó.
 --   * Además, cualquiera puede pedirle amistad a otra persona que ya esté en Reli
 --     (buscándola por su usuario).
 
@@ -35,18 +36,26 @@ create table if not exists public.profiles (
   created_at  timestamptz not null default now()
 );
 
--- Invitaciones por mail. Ocupan lugar mientras están pendientes o aceptadas.
+-- Invitaciones con link. Ocupan lugar mientras están pendientes (sin vencer) o aceptadas.
 create table if not exists public.invites (
   id           uuid primary key default gen_random_uuid(),
   created_by   uuid not null references public.profiles(id) on delete cascade,
-  email        citext not null,
+  token        text unique default replace(gen_random_uuid()::text, '-', ''),
+  email        citext,
   status       text not null default 'pending' check (status in ('pending', 'accepted', 'cancelled')),
   invitee_id   uuid references public.profiles(id) on delete set null,
   created_at   timestamptz not null default now(),
+  expires_at   timestamptz not null default now() + interval '7 days',
   accepted_at  timestamptz
 );
-create unique index if not exists invites_one_pending_per_email
-  on public.invites (email) where status = 'pending';
+-- Para bases creadas con las invitaciones por mail (2026-11): pasa al modelo de link.
+alter table public.invites add column if not exists token text unique;
+alter table public.invites add column if not exists expires_at timestamptz not null default now() + interval '7 days';
+alter table public.invites alter column token set default replace(gen_random_uuid()::text, '-', '');
+alter table public.invites alter column email drop not null;
+drop index if exists public.invites_one_pending_per_email;
+update public.invites set token = replace(gen_random_uuid()::text, '-', '') where token is null;
+alter table public.invites alter column token set not null;
 
 -- Amistad guardada en los dos sentidos (A,B) y (B,A).
 create table if not exists public.friendships (
@@ -173,7 +182,8 @@ create trigger entries_touch before update on public.entries
 -- Alta de usuario: solo con invitación
 -- ============================================================
 
--- Corre cuando se crea un auth user (la invitación por mail lo crea).
+-- Corre cuando se crea un auth user. Solo lo crea redeem-invite, con el token
+-- del link; el inviter y la persona nueva quedan como amigos en el acto.
 create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -186,10 +196,9 @@ begin
   if exists (select 1 from public.profiles) then
     select * into v_invite
       from public.invites
-     where id = nullif(new.raw_user_meta_data->>'invite_id', '')::uuid
-       and email = new.email
+     where token = nullif(new.raw_user_meta_data->>'invite_token', '')
        and status = 'pending'
-       and invitee_id is null
+       and expires_at > now()
      for update;
     if v_invite.id is null then
       raise exception 'Reli: invitation required';
@@ -200,7 +209,10 @@ begin
   values (new.id, split_part(new.email, '@', 1), v_invite.created_by);
 
   if v_invite.id is not null then
-    update public.invites set invitee_id = new.id where id = v_invite.id;
+    update public.invites
+       set status = 'accepted', invitee_id = new.id, accepted_at = now()
+     where id = v_invite.id;
+    perform public.make_friends(v_invite.created_by, new.id);
   end if;
   return new;
 end;
@@ -211,105 +223,75 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Corre cuando la persona invitada abre el link del mail (se confirma su cuenta).
-create or replace function public.handle_user_confirmed()
-returns trigger
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_invite public.invites;
-begin
-  update public.invites
-     set status = 'accepted', accepted_at = now()
-   where invitee_id = new.id and status = 'pending'
-  returning * into v_invite;
-
-  if v_invite.id is not null then
-    perform public.make_friends(v_invite.created_by, new.id);
-  end if;
-  return new;
-end;
-$$;
-
+-- Ya no se usa: era para las invitaciones por mail.
 drop trigger if exists on_auth_user_confirmed on auth.users;
-create trigger on_auth_user_confirmed
-  after update of email_confirmed_at on auth.users
-  for each row
-  when (old.email_confirmed_at is null and new.email_confirmed_at is not null)
-  execute function public.handle_user_confirmed();
+drop function if exists public.handle_user_confirmed();
 
 -- ============================================================
 -- Funciones que usa la app
 -- ============================================================
 
--- Reserva un lugar de invitación (máximo 3). La llama la función send-invite
--- antes de mandar el mail; devuelve el id que viaja en el mail.
-create or replace function public.reserve_invite(p_email text)
-returns uuid
+-- Crea un link de invitación (máximo 3 activas). Devuelve la fila con el token.
+drop function if exists public.reserve_invite(text);
+create or replace function public.reserve_invite()
+returns public.invites
 language plpgsql
 security definer
 set search_path = public
 as $$
 declare
-  v_email citext := lower(trim(p_email));
-  v_id    uuid;
+  v_row public.invites;
 begin
   if auth.uid() is null then
     raise exception 'Reli: not signed in';
   end if;
-  if v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
-    raise exception 'Reli: invalid email';
-  end if;
-  if exists (select 1 from auth.users where email = v_email) then
-    -- Reenvío: misma invitación pendiente hecha por mí.
-    select id into v_id from public.invites
-     where email = v_email and status = 'pending' and created_by = auth.uid();
-    if v_id is null then
-      raise exception 'Reli: already on Reli';
-    end if;
-    return v_id;
-  end if;
-
   perform 1 from public.profiles where id = auth.uid() for update;  -- evita carreras
   if (select count(*) from public.invites
-       where created_by = auth.uid() and status in ('pending', 'accepted')) >= 3 then
+       where created_by = auth.uid()
+         and (status = 'accepted' or (status = 'pending' and expires_at > now()))) >= 3 then
     raise exception 'Reli: no invites left';
   end if;
-
-  -- Una pendiente vieja de otra persona para este mail (cuya cuenta ya se borró)
-  -- se cancela para dejar pasar la nueva.
-  update public.invites set status = 'cancelled' where email = v_email and status = 'pending';
-  insert into public.invites (created_by, email) values (auth.uid(), v_email) returning id into v_id;
-  return v_id;
+  insert into public.invites (created_by) values (auth.uid()) returning * into v_row;
+  return v_row;
 end;
 $$;
-revoke all on function public.reserve_invite(text) from public, anon;
-grant execute on function public.reserve_invite(text) to authenticated;
+revoke all on function public.reserve_invite() from public, anon;
+grant execute on function public.reserve_invite() to authenticated;
 
--- Cancela una invitación pendiente. Solo la usa send-invite (con la clave de
--- servidor), que además borra la cuenta sin confirmar.
-create or replace function public.cancel_invite(p_invite uuid, p_user uuid)
-returns uuid
+-- Cancela una invitación mía que nadie usó todavía (libera el lugar).
+drop function if exists public.cancel_invite(uuid, uuid);
+create or replace function public.cancel_invite(p_invite uuid)
+returns void
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare
-  v_invitee uuid;
 begin
   update public.invites set status = 'cancelled'
-   where id = p_invite and created_by = p_user and status = 'pending'
-  returning invitee_id into v_invitee;
+   where id = p_invite and created_by = auth.uid() and status = 'pending';
   if not found then
     raise exception 'Reli: invite not found';
   end if;
-  return v_invitee;
 end;
 $$;
-revoke all on function public.cancel_invite(uuid, uuid) from public, anon, authenticated;
-grant execute on function public.cancel_invite(uuid, uuid) to service_role;
+revoke all on function public.cancel_invite(uuid) from public, anon;
+grant execute on function public.cancel_invite(uuid) to authenticated;
+
+-- Lo que ve quien abre un link antes de tener cuenta: si sirve y quién invita.
+create or replace function public.invite_info(p_token text)
+returns table (valid boolean, inviter_name text, inviter_emoji text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select i.status = 'pending' and i.expires_at > now(), p.name, p.emoji
+    from public.invites i
+    join public.profiles p on p.id = i.created_by
+   where i.token = p_token;
+$$;
+revoke all on function public.invite_info(text) from public;
+grant execute on function public.invite_info(text) to anon, authenticated;
 
 -- Buscar a alguien por usuario exacto para pedirle amistad.
 create or replace function public.find_profile(p_username text)
@@ -408,7 +390,7 @@ create policy profiles_update on public.profiles for update to authenticated
 revoke update on public.profiles from authenticated;
 grant update (username, name, emoji, reli_item, country, language) on public.profiles to authenticated;
 
--- Invitaciones: veo las que mandé (se crean y cancelan por send-invite).
+-- Invitaciones: veo las que mandé (se crean y cancelan con las funciones de arriba).
 drop policy if exists invites_read on public.invites;
 create policy invites_read on public.invites for select to authenticated
   using (created_by = auth.uid());
