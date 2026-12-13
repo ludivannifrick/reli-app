@@ -222,7 +222,8 @@ textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line
 .add-friend[open] summary { margin-bottom: 10px; }
 .add-friend > * + * { margin-top: 10px; }
 
-.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; max-width: calc(100% - 32px); padding: 12px 16px; border-radius: var(--radius-lg); background: var(--selected); color: var(--on-selected); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); box-shadow: var(--shadow-3); }
+/* Snackbar: full width of the app column, above the bottom nav. */
+.toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 20; width: calc(100% - 32px); max-width: 448px; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--selected); color: var(--on-selected); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); box-shadow: var(--shadow-3); }
 
 /* ---------- selector de emoji ---------- */
 .emoji-field { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
