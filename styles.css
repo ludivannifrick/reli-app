@@ -127,6 +127,10 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .bar { height: 6px; border-radius: 3px; background: var(--color-progress-track); overflow: hidden; }
 .bar > div { height: 6px; background: var(--color-progress); }
 .ghost-btn { min-height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: transparent; font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); }
+.save-wrap { position: relative; }
+.save-wrap .row-card { padding-right: 56px; }
+.save-btn { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: var(--radius-md); background: transparent; color: var(--muted, currentColor); }
+.save-btn[aria-pressed="true"] { color: var(--accent); }
 .dashed { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 0 14px; border-radius: var(--radius-lg); border: var(--border-width) dashed var(--line-2); background: transparent; width: 100%; text-align: left; }
 
 .rec-card { display: flex; gap: 14px; text-align: left; padding: 12px; border-radius: var(--radius-xl); border: none; background: var(--surface); box-shadow: var(--shadow-1); width: 100%; }
