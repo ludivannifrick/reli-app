@@ -1,0 +1,113 @@
+{
+  "color": {
+    "popcorn": {
+      "$type": "color",
+      "$value": "#FFFDF7",
+      "$description": "Pochoclo. Lightest surface."
+    },
+    "cream": {
+      "$type": "color",
+      "$value": "#FBF4E6",
+      "$description": "Crema. Light page background."
+    },
+    "cream-2": {
+      "$type": "color",
+      "$value": "#F3E7D0"
+    },
+    "cream-3": {
+      "$type": "color",
+      "$value": "#E6D5B8"
+    },
+    "butter": {
+      "$type": "color",
+      "$value": "#F6CF6A",
+      "$description": "Manteca. Accent on dark."
+    },
+    "butter-2": {
+      "$type": "color",
+      "$value": "#FADF97"
+    },
+    "bucket": {
+      "$type": "color",
+      "$value": "#D7322F",
+      "$description": "Rojo balde. Brand red."
+    },
+    "bucket-2": {
+      "$type": "color",
+      "$value": "#B8292A"
+    },
+    "bucket-3": {
+      "$type": "color",
+      "$value": "#9C2026"
+    },
+    "seat": {
+      "$type": "color",
+      "$value": "#8E1F2B",
+      "$description": "Butaca. Deep red."
+    },
+    "seat-light": {
+      "$type": "color",
+      "$value": "#FF8F86"
+    },
+    "caramel": {
+      "$type": "color",
+      "$value": "#C68A4E",
+      "$description": "Caramelo. Decorative only, never text on cream."
+    },
+    "caramel-2": {
+      "$type": "color",
+      "$value": "#8A5A2B"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#3A2A22",
+      "$description": "Tinta. Main text on light. Replaces pure black."
+    },
+    "ink-2": {
+      "$type": "color",
+      "$value": "#6B5649"
+    },
+    "ink-3": {
+      "$type": "color",
+      "$value": "#8A7465"
+    },
+    "night": {
+      "$type": "color",
+      "$value": "#1E1714",
+      "$description": "Función de noche. Dark page background."
+    },
+    "night-2": {
+      "$type": "color",
+      "$value": "#2A211C"
+    },
+    "night-3": {
+      "$type": "color",
+      "$value": "#372B24"
+    },
+    "night-4": {
+      "$type": "color",
+      "$value": "#4A3B32"
+    },
+    "smoke": {
+      "$type": "color",
+      "$value": "#F5EDE0",
+      "$description": "Main text on dark. Replaces pure white."
+    },
+    "smoke-2": {
+      "$type": "color",
+      "$value": "#CDBFAE"
+    },
+    "smoke-3": {
+      "$type": "color",
+      "$value": "#9C8B7B"
+    },
+    "green": {
+      "$type": "color",
+      "$value": "#2E7D4F"
+    },
+    "green-light": {
+      "$type": "color",
+      "$value": "#7FD3A0"
+    }
+  }
+}

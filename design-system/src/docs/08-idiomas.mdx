@@ -1,0 +1,23 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Idiomas" />
+
+# Idiomas
+
+Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario elige con el [selector de idioma](?path=/docs/componentes-selector-de-idioma--specs).
+
+## Cómo funciona
+
+- Los textos fijos de los componentes ("Viendo", "Mi videoteca", "5 de 10") viven en `src/i18n.js`, con una entrada por idioma.
+- La app pone el idioma en `<html lang="es">` o `lang="en"`, y cada componente lo lee de ahí con `t('clave')`.
+- Los datos (títulos, sinopsis, comentarios) no se traducen: vienen de TMDB en el idioma elegido, o como los escribió cada persona.
+- En esta documentación, el selector "Idioma" de la barra de arriba cambia los componentes.
+
+## Reglas para escribir
+
+- **Dejá lugar.** El español suele ocupar entre 20% y 30% más que el inglés. Ningún botón ni etiqueta tiene ancho fijo: todo crece con el texto o pasa a la línea siguiente.
+- **Tipo oración en los dos idiomas.** "My library", no "My Library".
+- **Números y fechas con `Intl`.** El puntaje es "8,7" en español y "8.7" en inglés: `new Intl.NumberFormat(lang).format(8.7)`. Lo mismo con fechas y duraciones.
+- **Nada de texto dentro de imágenes.** El globito de Reli es texto de verdad, así se traduce.
+- **La voz de Reli se adapta, no se traduce literal.** "Sí, me quedé todo el domingo" pasa a algo como "Yep, spent all Sunday on it".
+- **Una clave por frase entera.** No se arman frases pegando pedazos ("de" + "5"), salvo números simples, porque el orden cambia entre idiomas.
