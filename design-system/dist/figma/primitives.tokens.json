@@ -21,7 +21,7 @@
     "butter": {
       "$type": "color",
       "$value": "#F6CF6A",
-      "$description": "Manteca. Accent on dark."
+      "$description": "Manteca. Illustrations only."
     },
     "butter-2": {
       "$type": "color",
@@ -73,20 +73,20 @@
     },
     "night": {
       "$type": "color",
-      "$value": "#1E1714",
-      "$description": "Función de noche. Dark page background."
+      "$value": "#121111",
+      "$description": "Función de noche. Dark page background, almost black."
     },
     "night-2": {
       "$type": "color",
-      "$value": "#2A211C"
+      "$value": "#1D1B1B"
     },
     "night-3": {
       "$type": "color",
-      "$value": "#372B24"
+      "$value": "#292626"
     },
     "night-4": {
       "$type": "color",
-      "$value": "#4A3B32"
+      "$value": "#3D3838"
     },
     "smoke": {
       "$type": "color",

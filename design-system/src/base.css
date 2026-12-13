@@ -22,10 +22,9 @@ strong, b { font-weight: var(--font-weight-bold); }
 h1, h2, .r-heading { margin: 0; font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight); letter-spacing: -0.01em; }
 h1 { font-size: var(--font-size-display); }
 h2 { font-size: var(--font-size-title); }
-/* An accent word inside a title goes in italic: "Mi <em>videoteca</em>". */
-h1 em, h2 em, .r-heading em { font-style: italic; }
-/* Only h1 colors its accent word: it is large text, where 3:1 is enough. */
-h1 em { color: var(--color-primary); }
+/* An accent word inside a title changes color, no italic: "Mi <em>videoteca</em>".
+   Titles are large text, where 3:1 is enough. */
+h1 em, h2 em, .r-heading em { font-style: normal; color: var(--color-primary); }
 
 /* Decorative rings in a corner, instead of flat backgrounds. The host gets clipped. */
 .r-rings { position: relative; overflow: hidden; isolation: isolate; }

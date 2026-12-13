@@ -2,15 +2,15 @@
   "color": {
     "bg": {
       "$type": "color",
-      "$value": "#1E1714"
+      "$value": "#121111"
     },
     "surface": {
       "$type": "color",
-      "$value": "#2A211C"
+      "$value": "#1D1B1B"
     },
     "surface-sunken": {
       "$type": "color",
-      "$value": "#181210"
+      "$value": "#0B0A0A"
     },
     "surface-selected": {
       "$type": "color",
@@ -18,7 +18,7 @@
     },
     "border": {
       "$type": "color",
-      "$value": "#4A3B32",
+      "$value": "#3D3838",
       "$description": "Decorative dividers only. Not for controls."
     },
     "border-control": {
@@ -36,36 +36,36 @@
     },
     "text-on-selected": {
       "$type": "color",
-      "$value": "#1E1714"
+      "$value": "#121111"
     },
     "primary": {
       "$type": "color",
-      "$value": "#F6CF6A"
+      "$value": "#D7322F"
     },
     "primary-hover": {
       "$type": "color",
-      "$value": "#FADF97"
+      "$value": "#B8292A"
     },
     "primary-pressed": {
       "$type": "color",
-      "$value": "#E4B94E"
+      "$value": "#9C2026"
     },
     "text-on-primary": {
       "$type": "color",
-      "$value": "#3A2A22"
+      "$value": "#FFFFFF"
     },
     "link": {
       "$type": "color",
-      "$value": "#F6CF6A"
+      "$value": "#FF8F86"
     },
     "focus": {
       "$type": "color",
-      "$value": "#F6CF6A"
+      "$value": "#FF8F86"
     },
     "accent": {
       "$type": "color",
-      "$value": "#F6CF6A",
-      "$description": "Highlights behind dark text."
+      "$value": "#FBF4E6",
+      "$description": "Crema. Reli's speech bubble and soft highlights behind dark text."
     },
     "text-on-accent": {
       "$type": "color",
@@ -73,11 +73,11 @@
     },
     "progress": {
       "$type": "color",
-      "$value": "#F6CF6A"
+      "$value": "#FF8F86"
     },
     "progress-track": {
       "$type": "color",
-      "$value": "#4A3B32"
+      "$value": "#3D3838"
     },
     "success": {
       "$type": "color",
@@ -89,18 +89,18 @@
     },
     "tint-butter": {
       "$type": "color",
-      "$value": "#4B3D28",
-      "$description": "Butter 16% over surface."
+      "$value": "#2A2726",
+      "$description": "Cream 6% over surface (name kept for compatibility)."
     },
     "tint-red": {
       "$type": "color",
-      "$value": "#502520",
-      "$description": "Bucket red 22% over surface."
+      "$value": "#3A1C1B",
+      "$description": "Bucket red 18% over surface."
     },
     "tint-green": {
       "$type": "color",
-      "$value": "#363A2E",
-      "$description": "Green 14% over surface."
+      "$value": "#1F2A23",
+      "$description": "Green 10% over surface."
     }
   }
 }
