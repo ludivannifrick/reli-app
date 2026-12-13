@@ -292,3 +292,6 @@ select {
 .take { align-self: flex-start; padding: 2px 8px; border-radius: var(--radius-pill); background: var(--color-tint-butter); color: var(--text); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight); }
 .take-filter { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 4px; }
 .take-filter .chip { flex-shrink: 0; }
+
+/* ---------- recomendar ---------- */
+.rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: flex-start; padding: 0 16px; font-size: var(--font-size-small); }

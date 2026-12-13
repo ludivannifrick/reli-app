@@ -84,7 +84,7 @@
       status: m.status || null, rating: m.rating || 0, verdict: m.verdict || null, tag: m.tag || null,
       season: season, ep: m.episode || 1, eps: seasons[season] || null,
       platform: m.watched_on || '', country: m.watched_country || '',
-      comment: m.comment || '', isPrivate: !!m.is_private, updated: m.updated_at
+      comment: m.comment || '', isPrivate: !!m.is_private, updated: m.updated_at, watchedWith: m.watched_with || []
     };
   }
   function streaming(x) { return x.providers.flatrate || x.providers.free || x.providers.ads || []; }
@@ -194,6 +194,7 @@
     lib: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg>',
     rec: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path d="M7 10v12"/></svg>',
     fr: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>',
+    send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>',
     back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
@@ -691,6 +692,21 @@
 
     if (!loaded) return h + '<div class="empty">' + t('loading') + '</div></div></div></div>';
 
+    // Recomendar es otra acción: no cambia mi videoteca, se la manda a otros.
+    if (state.friends.length) {
+      h += '<div class="field"><button class="ghost-btn rec-btn" data-a="rec" aria-expanded="' + state.recOpen + '">' + ICON.send + t('recShort') + '</button>';
+      if (state.recOpen) {
+        h += '<div class="panel"><div class="label">' + t('recommendTo') + '</div>' +
+          '<div class="chips">' + state.friends.map(function (f) {
+            var done = sent.indexOf(f.id) >= 0;
+            return '<button class="send-chip' + (done ? ' done' : '') + '" data-a="send" data-v="' + f.id + '"' + (done ? ' disabled' : '') + '>' + esc(f.emoji + ' ' + f.name) + (done ? ' ✓' : '') + '</button>';
+          }).join('') + '</div>' +
+          '<input class="text-input" id="recnote" maxlength="500" placeholder="' + t('noteOptional') + '"></div>';
+      }
+      if (sent.length) h += '<div class="note">' + t('youSent', { title: esc(x.title), names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</div>';
+      h += '</div>';
+    }
+
     h += '<div class="field"><div class="label">' + t('myStatus') + '</div><div class="status-row">' +
       ['want', 'watching', 'watched'].map(function (s) {
         return '<button data-a="status" data-v="' + s + '" aria-pressed="' + (x.status === s) + '">' + t(s) + '</button>';
@@ -718,6 +734,11 @@
         [1, 2, 3, 4, 5].map(function (n) {
           return '<button class="' + (n <= x.rating ? 'on' : '') + '" data-a="rate" data-v="' + n + '" aria-label="' + t('rateN', { n: n }) + '">' + esc(state.me.emoji) + '</button>';
         }).join('') + '</div></div>';
+      if (state.friends.length) {
+        h += '<div class="field"><div class="label">' + t('watchedWith') + '</div><div class="chips">' + state.friends.map(function (f) {
+          return '<button class="chip" data-a="with" data-v="' + f.id + '" aria-pressed="' + (x.watchedWith.indexOf(f.id) >= 0) + '">' + esc(f.emoji + ' ' + f.name) + '</button>';
+        }).join('') + '</div><div class="small">' + t('watchedWithHint') + '</div></div>';
+      }
       h += '<div class="field"><div class="label">' + t('watchedOn') + '</div><div class="two">' +
         '<label><span class="sr-only">' + t('platform') + '</span><select data-a="platform"><option value="">' + t('platform') + '</option>' +
         D.platforms.map(function (p) { return '<option' + (p === x.platform ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
@@ -744,18 +765,6 @@
       (where.length ? where.map(function (p) { return '<span class="pill big">' + esc(p) + '</span>'; }).join('') :
         '<span class="small">' + t('noStreaming') + '</span>') + '</div></div>';
 
-    if (state.friends.length) {
-      h += '<div class="field"><button class="primary-btn" data-a="rec" aria-expanded="' + state.recOpen + '">' + t('recommend') + '</button>';
-      if (state.recOpen) {
-        h += '<input class="text-input" id="recnote" maxlength="500" placeholder="' + t('noteOptional') + '">' +
-          '<div class="chips">' + state.friends.map(function (f) {
-            var done = sent.indexOf(f.id) >= 0;
-            return '<button class="send-chip' + (done ? ' done' : '') + '" data-a="send" data-v="' + f.id + '"' + (done ? ' disabled' : '') + '>' + esc(f.emoji + ' ' + f.name) + (done ? ' ✓' : '') + '</button>';
-          }).join('') + '</div>';
-      }
-      if (sent.length) h += '<div class="note">' + t('youSent', { title: esc(x.title), names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</div>';
-      h += '</div>';
-    }
     h += '<div class="footer-note">' + t('credits') + '</div></div></div></div>';
     return h;
   }
@@ -918,11 +927,23 @@
         x = view(k);
         saveEntry(k, { season: x.season + 1, episode: 1 }); return;
       case 'rec': state.recOpen = !state.recOpen; break;
+      case 'with': watchedWith(k, v); return;
       case 'send': sendRec(k, v); return;
       default: return;
     }
     render();
   });
+
+  // "La vi con": lo anoto en mi entrada y, al sumar a alguien, también va a su videoteca.
+  async function watchedWith(k, id) {
+    var x = view(k), list = x.watchedWith.slice(), on = list.indexOf(id) < 0;
+    if (on) list.push(id); else list.splice(list.indexOf(id), 1);
+    await saveEntry(k, { watched_with: list });
+    if (!on) return;
+    var r = await sb.rpc('share_watch', { p_friend: id, p_media_type: x.type, p_tmdb_id: x.id, p_status: x.status });
+    if (r.error) return fail(r.error);
+    toast(t('toastWatchedWith', { name: friend(id).name }));
+  }
 
   async function sendRec(k, to) {
     var x = view(k);
