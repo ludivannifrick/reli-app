@@ -297,3 +297,14 @@ select {
 /* ---------- recomendar ---------- */
 .rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .ghost-btn.rec-btn { align-self: flex-start; padding: 0 16px; font-size: var(--font-size-small); }
+
+/* Videoteca: grid or list */
+.segmented.layout { flex: none; }
+.segmented.layout button { min-width: 40px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Detail: synopsis and people under the poster */
+.info { display: flex; flex-direction: column; gap: 6px; }
+.overview { margin: 0; line-height: 1.5; }
+.info b { color: var(--text); }
+.section > .title-row { align-items: center; }

@@ -5,6 +5,8 @@
 // POST { "action": "get", "media_type": "tv", "tmdb_id": 95396 } -> { title }
 // POST { "action": "suggest", "seeds": [{ "media_type": "tv", "tmdb_id": 95396 }], "language": "es" }
 //   -> { results: [...] } from TMDB recommendations for titles the user liked, most shared first.
+// POST { "action": "info", "media_type": "movie", "tmdb_id": 603, "language": "en" }
+//   -> { overview, cast, crew } in that language (English when there is no translation). Not cached.
 //
 // Secrets (Edge Functions > Secrets): TMDB_TOKEN (required), OMDB_KEY (optional,
 // adds IMDb and Rotten Tomatoes scores). Keys never reach the browser.
@@ -178,6 +180,25 @@ Deno.serve(async (req) => {
         .slice(0, 30)
         .map((f) => f.item);
       return reply({ results });
+    }
+
+    if (body.action === "info") {
+      const type = body.media_type === "movie" ? "movie" : "tv";
+      const id = Number(body.tmdb_id);
+      if (!Number.isInteger(id) || id <= 0) return reply({ error: "bad tmdb_id" }, 400);
+      const lang = LOCALES[body.language] ? body.language : "es";
+      const d = await tmdb(`/${type}/${id}`, { language: LOCALES[lang], append_to_response: "credits" });
+      let overview = d.overview || "";
+      if (!overview && lang !== "en") overview = (await tmdb(`/${type}/${id}`, { language: "en-US" })).overview || "";
+      const names = (list: { name: string }[] = []) => list.map((p) => p.name);
+      const crew = type === "tv"
+        ? names(d.created_by)
+        : names((d.credits?.crew ?? []).filter((c: { job: string }) => c.job === "Director"));
+      return reply({
+        overview,
+        cast: names((d.credits?.cast ?? []).slice(0, 6)),
+        crew: [...new Set(crew)].slice(0, 3),
+      });
     }
 
     if (body.action === "get") {

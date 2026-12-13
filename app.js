@@ -21,7 +21,7 @@
     return {
       ready: false, session: null, me: null, onboarding: false, busy: false, error: '', draft: {}, inviteInfo: null,
       tab: 'lib', q: '', type: 'todo', genre: 'Todos', plat: 'Todas',
-      suggest: null, suggestFor: '', showF: false, verdict: null, tag: null, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
+      suggest: null, suggestFor: '', suggestErr: false, info: {}, layout: localStorage.getItem('reli-layout') === 'list' ? 'list' : 'grid', showF: false, verdict: null, tag: null, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
       titles: {},     // "tv:123" -> fila de titles
       mine: {},       // "tv:123" -> mi fila de entries
       friendsEntries: [],
@@ -196,6 +196,8 @@
     fr: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg>',
     send: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>',
     back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
+    list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>',
     plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
 
@@ -483,7 +485,7 @@
   }
 
   function badgeFor(x) {
-    if (x.status === 'watched') return [t('badgeWatched') + (x.verdict ? ' · ' + take(x) : x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
+    if (x.status === 'watched') return [t('badgeWatched') + (x.verdict ? ' · ' + VERDICT_ICON[x.verdict] : x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
     if (x.status === 'watching') return [t('badgeWatching') + (x.type === 'tv' ? ' · T' + x.season + '·E' + x.ep : ''), true];
     if (x.status === 'want') return [t('badgeWant'), false];
     return [t('badgeNone'), false];
@@ -557,11 +559,20 @@
           (x.type === 'tv' ? '<button class="ghost-btn" data-a="ep" data-id="' + x.k + '" data-v="1">' + t('plusEp') + '</button>' : '') + '</div>';
       }).join('') + '</div>';
     }
-    h += '<div class="section"><div class="label">' + t('seenList') + '</div>' + takeFilters(items);
-    h += seen.length ? '<div class="grid">' + seen.map(function (x) {
+    h += '<div class="section"><div class="title-row"><div class="label">' + t('seenList') + '</div>' +
+      '<div class="segmented layout" role="group" aria-label="' + t('seenList') + '">' + ['grid', 'list'].map(function (l) {
+        return '<button type="button" data-a="layout" data-v="' + l + '" aria-pressed="' + (state.layout === l) + '" aria-label="' + t(l === 'grid' ? 'viewGrid' : 'viewList') + '" title="' + t(l === 'grid' ? 'viewGrid' : 'viewList') + '">' + ICON[l] + '</button>';
+      }).join('') + '</div></div>' + takeFilters(items);
+    if (seen.length && state.layout === 'list') {
+      h += '<div class="list">' + seen.map(function (x) {
+        var meta = [x.kindLabel, x.year].concat(x.genres.slice(0, 2)).filter(Boolean).join(' · ');
+        return '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
+          '<div class="body"><div class="row-title">' + esc(x.title) + '</div><div class="small">' + esc(meta) + '</div>' +
+          (x.rating ? score(state.me.emoji, x.rating) : '') + '</div></button>';
+      }).join('') + '</div>';
+    } else h += seen.length ? '<div class="grid">' + seen.map(function (x) {
       return '<button class="grid-item" data-a="open" data-id="' + x.k + '">' +
         poster(x, '', { tag: '<span class="tag">' + x.kindLabel + '</span>', text: '<span class="tag">' + x.kindLabel + '</span><span>' + esc(x.title) + '</span>' }) +
-        (x.verdict ? '<span class="take">' + esc(take(x)) + '</span>' : '') +
         (x.rating ? score(state.me.emoji, x.rating) : '') + '</button>';
     }).join('') + '</div>' : '<div class="empty">' + t('noneWithFilters') + '</div>';
     h += '</div>';
@@ -583,14 +594,16 @@
   async function loadSuggest() {
     var s = seeds(), sig = I.lang + '|' + s.map(function (x) { return x.k; }).join(',');
     if (!s.length || state.suggestFor === sig) return;
-    state.suggestFor = sig; state.suggest = null;
+    state.suggestFor = sig; state.suggest = null; state.suggestErr = false;
     try {
       var d = await call('titles', { action: 'suggest', language: I.lang, seeds: s.map(function (x) { return { media_type: x.type, tmdb_id: x.id }; }) });
       if (state.suggestFor !== sig) return;
       d.results.forEach(function (r) { var k = keyOf(r); if (!state.titles[k]) state.titles[k] = r; });
       state.suggest = d.results.map(function (r) { return { k: keyOf(r), because: key(r.because.media_type, r.because.tmdb_id) }; });
     } catch (e) {
-      console.error(e); state.suggest = [];
+      console.error(e);
+      if (state.suggestFor !== sig) return;
+      state.suggest = []; state.suggestErr = true;
     }
     render();
   }
@@ -598,8 +611,10 @@
   function suggestView() {
     if (!seeds().length) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('suggestHint') + '</div></div>';
     if (!state.suggest) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('loading') + '</div></div>';
+    if (state.suggestErr) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('suggestErr') +
+      ' <button class="link-btn" data-a="resuggest">' + t('retry') + '</button></div></div>';
     var list = state.suggest.filter(function (s) { return !state.mine[s.k] && passes(view(s.k)); }).slice(0, 12);
-    if (!list.length) return '';
+    if (!list.length) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t(state.suggest.length ? 'noneWithFilters' : 'suggestNone') + '</div></div>';
     return '<div class="section"><div class="label">' + t('forYourTaste') + '</div>' + list.map(function (s) {
       var x = view(s.k);
       var meta = [x.kindLabel, x.year].concat(x.genres.slice(0, 2)).filter(Boolean).join(' · ');
@@ -614,9 +629,9 @@
     var recs = state.recs.filter(function (r) { return r.to_user === uid && passes(view(keyOf(r))); });
     loadSuggest();
     var h = '<div class="section tight"><h1>' + t('forYouTitle') + '</h1></div>';
-    if (!recs.length && !seeds().length) return h + reliSays(t('forYouEmptyVoice'), t('forYouEmpty'));
-    if (!recs.length) return h + suggestView();
-    return h + '<div class="section"><div class="label">' + t('fromFriends') + '</div>' + recs.map(function (r) {
+    h += '<div class="section"><div class="label">' + t('fromFriends') + '</div>';
+    if (!recs.length) return h + reliSays(t('forYouEmptyVoice')) + '</div>' + suggestView();
+    return h + recs.map(function (r) {
       var x = view(keyOf(r)), fr = friend(r.from_user);
       var fe = state.friendsEntries.filter(function (e) { return e.user_id === r.from_user && keyOf(e) === x.k; })[0];
       var b = badgeFor(x);
@@ -709,10 +724,30 @@
       return '<div class="feed-card"><div class="feed-head"><span class="face-sm">' + esc(fr.emoji) + '</span>' +
         '<div class="feed-text"><b>' + esc(fr.name) + '</b> ' + verb + ' <b>' + esc(x.title) + '</b></div><div class="small">' + ago(e.updated_at) + '</div></div>' +
         '<button class="feed-item" data-a="open" data-id="' + x.k + '">' + poster(x, 'swatch', { text: '' }) +
-        '<span class="body" style="display:flex;flex-direction:column;gap:4px">' + (e.verdict ? '<span class="take">' + esc(take(e)) + '</span>' : '') + (e.rating ? score(fr.emoji, e.rating) : '') +
+        '<span class="body" style="display:flex;flex-direction:column;gap:4px">' + (e.rating ? score(fr.emoji, e.rating) : e.verdict ? '<span>' + VERDICT_ICON[e.verdict] + '</span>' : '') +
         (e.comment ? '<span class="quote">“' + esc(e.comment) + '”</span>' : '') +
         '<span class="small">' + esc(mine) + '</span></span></button></div>';
     }).join('');
+  }
+
+  // Synopsis and people, under the poster. Fetched per language and kept for the session.
+  function infoView(x) {
+    var d = state.info[x.k + '|' + I.lang];
+    if (!d) return '';
+    var h = '';
+    if (d.overview) h += '<p class="overview">' + esc(d.overview) + '</p>';
+    if (d.crew && d.crew.length) h += '<div class="small"><b>' + t(x.type === 'tv' ? 'createdBy' : 'directedBy') + ':</b> ' + esc(d.crew.join(', ')) + '</div>';
+    if (d.cast && d.cast.length) h += '<div class="small"><b>' + t('cast') + ':</b> ' + esc(d.cast.join(', ')) + '</div>';
+    return h ? '<div class="info">' + h + '</div>' : '';
+  }
+  async function loadInfo(k) {
+    var ik = k + '|' + I.lang;
+    if (state.info[ik]) return;
+    var p = k.split(':');
+    try {
+      state.info[ik] = await call('titles', { action: 'info', media_type: p[0], tmdb_id: +p[1], language: I.lang });
+      if (state.open === k) render();
+    } catch (e) { console.error(e); }
   }
 
   function detailView() {
@@ -726,7 +761,7 @@
       '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:4px"><h2>' + esc(x.title) + '</h2>' +
       '<div class="small">' + esc([x.kindLabel, x.year].concat(x.genres).filter(Boolean).join(' · ')) + '</div>' +
       '<div class="pills" style="margin-top:4px"><div class="rating-box"><span>IMDb</span><span>' + x.imdb + '</span></div>' +
-      '<div class="rating-box"><span>Rotten T.</span><span>' + x.rt + '</span></div></div></div></div>';
+      '<div class="rating-box"><span>Rotten T.</span><span>' + x.rt + '</span></div></div></div></div>' + infoView(x);
 
     if (!loaded) return h + '<div class="empty">' + t('loading') + '</div></div></div></div>';
 
@@ -854,6 +889,7 @@
   // ---------- eventos ----------
   async function openTitle(k, recId) {
     state.open = k; state.recOpen = false; render();
+    loadInfo(k);
     if (recId) {
       var r = state.recs.filter(function (z) { return String(z.id) === recId; })[0];
       if (r && !r.seen_at) {
@@ -876,6 +912,8 @@
     var a = el.dataset.a, v = el.dataset.v, k = el.dataset.id || state.open;
     var x;
     switch (a) {
+      case 'layout': state.layout = v; localStorage.setItem('reli-layout', v); break;
+      case 'resuggest': state.suggestFor = ''; loadSuggest(); break;
       case 'tab': state.tab = v; window.scrollTo(0, 0); if (v === 'rec') loadSuggest(); break;
       case 'type': state.type = v; break;
       case 'desktopok': stored(sessionStorage, 'reli-desktop-ok', '1'); break;
