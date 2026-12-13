@@ -43,17 +43,17 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
 h1, h2 { margin: 0; font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight); letter-spacing: -0.01em; }
 h1 { font-size: var(--font-size-display); }
 h2 { font-size: var(--font-size-title); }
-h1 em, h2 em { font-style: italic; }
-h1 em { color: var(--accent); }
+h1 em, h2 em { font-style: normal; color: var(--accent); }
 
 /* ---------- la voz de Reli ---------- */
 .voice {
-  position: relative; align-self: flex-start; margin: 10px 0 0; padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm) var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  position: relative; align-self: center; max-width: 32ch; margin: 10px 0 0; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg); text-align: center;
   background: var(--color-accent); color: var(--color-text-on-accent);
   font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight);
 }
-.voice::after { content: ''; position: absolute; left: 0; top: -10px; border-left: 14px solid var(--color-accent); border-top: 10px solid transparent; }
+/* Tail pointing up at Reli, who always sits centered above the bubble. */
+.voice::after { content: ''; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-accent); }
 .reli-art { display: block; height: auto; }
 
 /* ---------- estructura ---------- */
@@ -61,7 +61,8 @@ h1 em { color: var(--accent); }
 .header { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 20px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
 .brand-row { display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 26px; font-weight: var(--font-weight-bold); letter-spacing: -0.03em; line-height: 1; }
-.brand span { color: var(--accent); }
+.brand-name { color: var(--text); }
+.brand-name span { color: var(--color-primary); }
 .brand-icon { width: 40px; height: 40px; border-radius: var(--radius-md); }
 .brand.big { font-size: 40px; }
 .brand.big .brand-icon { width: 56px; height: 56px; }
@@ -97,8 +98,8 @@ h1 em { color: var(--accent); }
 .section.tight { gap: 4px; }
 
 /* Empty states: Reli peeks over the card and says something. */
-.empty { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); color: var(--muted); line-height: var(--font-line-height-long); box-shadow: var(--shadow-1); }
-.empty .reli-art { width: 210px; margin: -4px 0 0 -4px; }
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); color: var(--muted); line-height: var(--font-line-height-long); box-shadow: var(--shadow-1); }
+.empty .reli-art { width: 210px; margin-top: -4px; }
 .empty-text { margin: 0; max-width: 40ch; }
 
 /* ---------- pósters y tarjetas ---------- */
@@ -149,12 +150,11 @@ h1 em { color: var(--accent); }
 .face-sm { width: 36px; height: 36px; border-radius: 18px; background: var(--color-tint-butter); display: grid; place-items: center; font-size: 18px; flex-shrink: 0; }
 .feed-text { flex: 1; min-width: 0; font-size: var(--font-size-small); line-height: 1.35; }
 .feed-item { display: flex; gap: 12px; align-items: center; text-align: left; padding: 8px; border-radius: var(--radius-md); border: none; background: var(--sunken); width: 100%; }
-.quote { font-size: var(--font-size-small); color: var(--text); font-style: italic; line-height: var(--font-line-height-long); }
-.quote.plain { font-style: normal; }
+.quote { font-size: var(--font-size-small); color: var(--text); line-height: var(--font-line-height-long); }
 
 .nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 4; display: flex; padding: 8px 12px calc(12px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: var(--radius-xl) var(--radius-xl) 0 0; box-shadow: var(--shadow-2); }
 .nav button { position: relative; flex: 1; height: 56px; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); color: var(--muted); border-radius: var(--radius-md); }
-.nav button[aria-current="page"] { color: var(--accent); background: var(--color-tint-red); }
+.nav button[aria-current="page"] { color: var(--color-link); background: var(--color-tint-red); }
 .dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 8px; height: 8px; border-radius: 4px; background: var(--accent); }
 
 /* ---------- detalle ---------- */
@@ -183,7 +183,7 @@ h1 em { color: var(--accent); }
 .rate button.on { opacity: 1; background: var(--color-tint-butter); }
 .field { display: flex; flex-direction: column; gap: 8px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-select, textarea, .text-input { padding: 0 12px; height: var(--size-control); border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: var(--surface); font-size: var(--font-size-body); width: 100%; }
+select, textarea, .text-input { padding: 0 14px; height: var(--size-control); border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: var(--surface); font-size: var(--font-size-body); width: 100%; }
 textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line-height: var(--font-line-height-long); }
 .friend-rate { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-lg); background: var(--surface); }
 .friend-rate > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -202,7 +202,7 @@ textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line
 .auth { justify-content: center; padding: 24px 16px; }
 .auth-box { display: flex; flex-direction: column; gap: 16px; }
 .auth-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.auth-hero { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-1); }
+.auth-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 20px; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-1); }
 .auth-hero .reli-art { width: 190px; align-self: center; }
 .auth-hero .sub { margin: 4px 0 0; }
 .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: 4px; }
@@ -249,3 +249,24 @@ emoji-picker {
 .wa-btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; white-space: nowrap; padding: 0 12px; font-size: var(--font-size-small); }
 .invite-actions .ghost-btn { font-size: var(--font-size-small); }
 .auth-box > .link-btn.center { align-self: center; }
+
+/* Desplegables: chevron propio, con aire a la derecha (el nativo queda pegado al borde). */
+select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background: var(--surface) var(--chevron) no-repeat right 14px center / 18px 18px;
+}
+:root { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233A2A22' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5EDE0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+}
+[data-theme="dark"] { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F5EDE0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
+
+/* ---------- Mi perfil ---------- */
+.page-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 20px 16px 12px; background: var(--bg); }
+.page-top h1 { font-size: var(--font-size-title); }
+.back-btn { width: 44px; height: 44px; flex-shrink: 0; border-radius: 22px; border: var(--border-width) solid var(--line); background: var(--surface); color: var(--text); display: grid; place-items: center; padding: 0; box-shadow: var(--shadow-1); }
+.profile { display: flex; flex-direction: column; gap: 20px; padding-bottom: 40px; }
+.at-input { position: relative; display: block; }
+.at-input > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: var(--font-size-body); pointer-events: none; }
+.at-input .text-input { padding-left: 30px; }
+.text-input[aria-invalid="true"] { border-color: var(--color-danger); border-width: 2px; }
