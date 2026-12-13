@@ -2,8 +2,8 @@ import { icon } from './icons.js';
 import { t } from '../i18n.js';
 
 export const tabs = [
-  { id: 'library', key: 'library', icon: 'home' },
-  { id: 'foryou', key: 'forYou', icon: 'sparkle' },
+  { id: 'library', key: 'library', icon: 'clapperboard' },
+  { id: 'foryou', key: 'forYou', icon: 'thumbs-up' },
   { id: 'friends', key: 'friends', icon: 'friends' },
 ];
 
