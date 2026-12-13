@@ -1,0 +1,14 @@
+{
+  "name": "Reli",
+  "short_name": "reli",
+  "description": "Lo que viste, lo que querés ver y lo que te recomiendan tus amigos.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF4E6",
+  "theme_color": "#FBF4E6",
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
