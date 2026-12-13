@@ -4,9 +4,15 @@ Reli (de "recomendame una peli"): app personal para llevar registro de las serie
 
 ## Estado actual
 
-Versión de prueba de la interfaz. Es un sitio estático (HTML, CSS y JS, sin build) con datos de ejemplo en `data.js`. Lo que cambiás (estado, valoración, episodio, dónde la viste, comentarios) se guarda solo en tu navegador (`localStorage`).
+Sitio estático (HTML, CSS y JS, sin build) conectado a Supabase:
 
-Todavía no tiene login, ni datos reales de TMDB, OMDb o MDBList, ni amigos de verdad.
+- Login con mail y contraseña. Solo se entra con invitación (3 por persona).
+- Búsqueda de series y pelis en TMDB, con póster, géneros, temporadas y dónde verlas en tu país.
+- Estado (quiero verla, viendo, vista), episodio, puntaje con tu emoji, "La vi en" y comentarios, guardados en la base.
+- Amigos por invitación o por solicitud aceptada, con lo que vio cada uno.
+- Recomendaciones entre amigos.
+
+La configuración de Supabase está en [`supabase/README.md`](supabase/README.md). La URL y la clave pública del proyecto van en `config.js`.
 
 ## Probar en local
 

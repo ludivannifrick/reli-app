@@ -1,0 +1,163 @@
+// titles: searches TMDB and keeps the shared `titles` cache up to date.
+//
+// POST { "action": "search", "query": "severance" } -> { results: [...] }
+// POST { "action": "get", "media_type": "tv", "tmdb_id": 95396 } -> { title }
+//
+// Secrets (Edge Functions > Secrets): TMDB_TOKEN (required), OMDB_KEY (optional,
+// adds IMDb and Rotten Tomatoes scores). Keys never reach the browser.
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const FRESH_DAYS = 7;
+
+function reply(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+async function tmdb(path: string, params: Record<string, string> = {}) {
+  const url = new URL(`https://api.themoviedb.org/3${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${Deno.env.get("TMDB_TOKEN")}`, Accept: "application/json" },
+  });
+  if (!res.ok) throw new Error(`TMDB ${res.status}`);
+  return res.json();
+}
+
+async function omdb(imdbId: string): Promise<Record<string, unknown>> {
+  const key = Deno.env.get("OMDB_KEY");
+  if (!key || !imdbId) return {};
+  try {
+    const res = await fetch(`https://www.omdbapi.com/?apikey=${key}&i=${imdbId}`);
+    const d = await res.json();
+    const rt = (d.Ratings ?? []).find((r: { Source: string }) => r.Source === "Rotten Tomatoes");
+    const imdb = parseFloat(d.imdbRating);
+    return {
+      imdb_rating: Number.isFinite(imdb) ? imdb : null,
+      rt_score: rt ? parseInt(rt.Value, 10) : null,
+      ratings_fetched_at: new Date().toISOString(),
+    };
+  } catch {
+    return {};
+  }
+}
+
+function year(date?: string) {
+  const y = parseInt((date ?? "").slice(0, 4), 10);
+  return Number.isFinite(y) ? y : null;
+}
+
+// Keeps only provider names per country: {"AR": {"flatrate": ["Netflix"], ...}}
+function slimProviders(results: Record<string, Record<string, unknown>> = {}) {
+  const out: Record<string, Record<string, string[]>> = {};
+  for (const [country, info] of Object.entries(results)) {
+    const entry: Record<string, string[]> = {};
+    for (const kind of ["flatrate", "free", "ads", "rent", "buy"]) {
+      const list = info[kind] as { provider_name: string }[] | undefined;
+      if (list?.length) entry[kind] = list.map((p) => p.provider_name);
+    }
+    out[country] = entry;
+  }
+  return out;
+}
+
+async function fetchTitle(type: "tv" | "movie", id: number) {
+  const d = await tmdb(`/${type}/${id}`, {
+    language: "es-AR",
+    append_to_response: "external_ids,watch/providers,translations",
+  });
+  const en = (d.translations?.translations ?? []).find(
+    (t: { iso_639_1: string }) => t.iso_639_1 === "en",
+  );
+  const imdbId = d.imdb_id ?? d.external_ids?.imdb_id ?? null;
+  const seasons = type === "tv"
+    ? Object.fromEntries(
+      (d.seasons ?? [])
+        .filter((s: { season_number: number }) => s.season_number > 0)
+        .map((s: { season_number: number; episode_count: number }) => [s.season_number, s.episode_count]),
+    )
+    : null;
+  return {
+    media_type: type,
+    tmdb_id: id,
+    title_es: d.title ?? d.name ?? null,
+    title_en: en?.data?.title || en?.data?.name || null,
+    original_title: d.original_title ?? d.original_name ?? null,
+    year: year(d.release_date ?? d.first_air_date),
+    poster_path: d.poster_path ?? null,
+    genre_ids: (d.genres ?? []).map((g: { id: number }) => g.id),
+    seasons,
+    imdb_id: imdbId,
+    providers: slimProviders(d["watch/providers"]?.results),
+    providers_fetched_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+    ...(await omdb(imdbId)),
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply({ error: "method not allowed" }, 405);
+
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const asUser = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+  const { data: { user } } = await asUser.auth.getUser();
+  if (!user) return reply({ error: "not signed in" }, 401);
+  if (!Deno.env.get("TMDB_TOKEN")) return reply({ error: "TMDB_TOKEN is not set" }, 500);
+
+  const body = await req.json().catch(() => ({}));
+
+  try {
+    if (body.action === "search") {
+      const query = String(body.query ?? "").trim().slice(0, 100);
+      if (query.length < 2) return reply({ results: [] });
+      const d = await tmdb("/search/multi", { query, language: "es-AR", include_adult: "false" });
+      const results = (d.results ?? [])
+        .filter((r: { media_type: string }) => r.media_type === "tv" || r.media_type === "movie")
+        .slice(0, 15)
+        .map((r: Record<string, string & number>) => ({
+          media_type: r.media_type,
+          tmdb_id: r.id,
+          title_es: r.title ?? r.name,
+          original_title: r.original_title ?? r.original_name,
+          year: year(r.release_date ?? r.first_air_date),
+          poster_path: r.poster_path ?? null,
+          genre_ids: r.genre_ids ?? [],
+        }));
+      return reply({ results });
+    }
+
+    if (body.action === "get") {
+      const type = body.media_type === "movie" ? "movie" : "tv";
+      const id = Number(body.tmdb_id);
+      if (!Number.isInteger(id) || id <= 0) return reply({ error: "bad tmdb_id" }, 400);
+
+      const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+        auth: { persistSession: false },
+      });
+      const { data: cached } = await admin
+        .from("titles").select("*").eq("media_type", type).eq("tmdb_id", id).maybeSingle();
+      const age = cached ? Date.now() - new Date(cached.updated_at).getTime() : Infinity;
+      if (cached && age < FRESH_DAYS * 86400e3) return reply({ title: cached });
+
+      const fresh = await fetchTitle(type, id);
+      const { data, error } = await admin.from("titles").upsert(fresh).select().single();
+      if (error) throw error;
+      return reply({ title: data });
+    }
+
+    return reply({ error: "unknown action" }, 400);
+  } catch (e) {
+    return reply({ error: (e as Error).message }, 502);
+  }
+});
