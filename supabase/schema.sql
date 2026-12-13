@@ -30,7 +30,7 @@ create table if not exists public.profiles (
   emoji       text not null default '🍿' check (char_length(emoji) <= 8),
   reli_item   text not null default 'popcorn' check (reli_item in ('popcorn', 'mate', 'soda')),
   country     char(2) not null default 'AR' check (country ~ '^[A-Z]{2}$'),
-  language    text not null default 'es' check (language in ('es', 'en')),
+  language    text not null default 'es' check (language in ('es', 'en', 'de')),
   invited_by  uuid references public.profiles(id) on delete set null,
   created_at  timestamptz not null default now()
 );
@@ -73,6 +73,7 @@ create table if not exists public.titles (
   tmdb_id               integer not null,
   title_es              text,
   title_en              text,
+  title_de              text,
   original_title        text,
   year                  smallint,
   poster_path           text,
@@ -87,6 +88,11 @@ create table if not exists public.titles (
   updated_at            timestamptz not null default now(),
   primary key (media_type, tmdb_id)
 );
+
+-- Para bases creadas antes del alemán (2026-12): suma la columna y el idioma 'de'.
+alter table public.titles add column if not exists title_de text;
+alter table public.profiles drop constraint if exists profiles_language_check;
+alter table public.profiles add constraint profiles_language_check check (language in ('es', 'en', 'de'));
 
 -- Lo que cada persona marcó de un título: estado, por dónde va, qué le pareció.
 create table if not exists public.entries (

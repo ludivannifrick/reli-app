@@ -1,6 +1,7 @@
 // titles: searches TMDB and keeps the shared `titles` cache up to date.
 //
-// POST { "action": "search", "query": "severance" } -> { results: [...] }
+// POST { "action": "search", "query": "severance", "language": "de" } -> { results: [...] }
+//   TMDB matches titles in any language; results come back in the one asked for (es, en or de).
 // POST { "action": "get", "media_type": "tv", "tmdb_id": 95396 } -> { title }
 //
 // Secrets (Edge Functions > Secrets): TMDB_TOKEN (required), OMDB_KEY (optional,
@@ -13,6 +14,7 @@ const cors = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 const FRESH_DAYS = 7;
+const LOCALES: Record<string, string> = { es: "es-AR", en: "en-US", de: "de-DE" };
 
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -73,9 +75,13 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
     language: "es-AR",
     append_to_response: "external_ids,watch/providers,translations",
   });
-  const en = (d.translations?.translations ?? []).find(
-    (t: { iso_639_1: string }) => t.iso_639_1 === "en",
-  );
+  // Translated titles; TMDB leaves them empty when they match the original.
+  const translated = (lang: string) => {
+    const tr = (d.translations?.translations ?? []).find(
+      (t: { iso_639_1: string }) => t.iso_639_1 === lang,
+    );
+    return tr?.data?.title || tr?.data?.name || null;
+  };
   const imdbId = d.imdb_id ?? d.external_ids?.imdb_id ?? null;
   const seasons = type === "tv"
     ? Object.fromEntries(
@@ -88,7 +94,8 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
     media_type: type,
     tmdb_id: id,
     title_es: d.title ?? d.name ?? null,
-    title_en: en?.data?.title || en?.data?.name || null,
+    title_en: translated("en"),
+    title_de: translated("de"),
     original_title: d.original_title ?? d.original_name ?? null,
     year: year(d.release_date ?? d.first_air_date),
     poster_path: d.poster_path ?? null,
@@ -121,14 +128,15 @@ Deno.serve(async (req) => {
     if (body.action === "search") {
       const query = String(body.query ?? "").trim().slice(0, 100);
       if (query.length < 2) return reply({ results: [] });
-      const d = await tmdb("/search/multi", { query, language: "es-AR", include_adult: "false" });
+      const lang = LOCALES[body.language] ? body.language : "es";
+      const d = await tmdb("/search/multi", { query, language: LOCALES[lang], include_adult: "false" });
       const results = (d.results ?? [])
         .filter((r: { media_type: string }) => r.media_type === "tv" || r.media_type === "movie")
         .slice(0, 15)
         .map((r: Record<string, string & number>) => ({
           media_type: r.media_type,
           tmdb_id: r.id,
-          title_es: r.title ?? r.name,
+          [`title_${lang}`]: r.title ?? r.name,
           original_title: r.original_title ?? r.original_name,
           year: year(r.release_date ?? r.first_air_date),
           poster_path: r.poster_path ?? null,
