@@ -3,6 +3,8 @@
 // POST { "action": "search", "query": "severance", "language": "de" } -> { results: [...] }
 //   TMDB matches titles in any language; results come back in the one asked for (es, en or de).
 // POST { "action": "get", "media_type": "tv", "tmdb_id": 95396 } -> { title }
+// POST { "action": "suggest", "seeds": [{ "media_type": "tv", "tmdb_id": 95396 }], "language": "es" }
+//   -> { results: [...] } from TMDB recommendations for titles the user liked, most shared first.
 //
 // Secrets (Edge Functions > Secrets): TMDB_TOKEN (required), OMDB_KEY (optional,
 // adds IMDb and Rotten Tomatoes scores). Keys never reach the browser.
@@ -49,6 +51,19 @@ async function omdb(imdbId: string): Promise<Record<string, unknown>> {
   } catch {
     return {};
   }
+}
+
+// Search results and recommendations share this shape.
+function slimResult(r: Record<string, string & number>, type: string, lang: string) {
+  return {
+    media_type: type,
+    tmdb_id: r.id,
+    [`title_${lang}`]: r.title ?? r.name,
+    original_title: r.original_title ?? r.original_name,
+    year: year(r.release_date ?? r.first_air_date),
+    poster_path: r.poster_path ?? null,
+    genre_ids: r.genre_ids ?? [],
+  };
 }
 
 function year(date?: string) {
@@ -133,15 +148,35 @@ Deno.serve(async (req) => {
       const results = (d.results ?? [])
         .filter((r: { media_type: string }) => r.media_type === "tv" || r.media_type === "movie")
         .slice(0, 15)
-        .map((r: Record<string, string & number>) => ({
-          media_type: r.media_type,
-          tmdb_id: r.id,
-          [`title_${lang}`]: r.title ?? r.name,
-          original_title: r.original_title ?? r.original_name,
-          year: year(r.release_date ?? r.first_air_date),
-          poster_path: r.poster_path ?? null,
-          genre_ids: r.genre_ids ?? [],
-        }));
+        .map((r: Record<string, string & number>) => slimResult(r, r.media_type, lang));
+      return reply({ results });
+    }
+
+    if (body.action === "suggest") {
+      const lang = LOCALES[body.language] ? body.language : "es";
+      const seeds = (Array.isArray(body.seeds) ? body.seeds : [])
+        .map((s: { media_type: string; tmdb_id: number }) => ({ type: s.media_type === "movie" ? "movie" : "tv", id: Number(s.tmdb_id) }))
+        .filter((s: { id: number }) => Number.isInteger(s.id) && s.id > 0)
+        .slice(0, 6);
+      const pages = await Promise.all(seeds.map((s: { type: string; id: number }) =>
+        tmdb(`/${s.type}/${s.id}/recommendations`, { language: LOCALES[lang] }).catch(() => ({ results: [] }))));
+      // A title recommended from several liked ones ranks higher; ties keep TMDB's order.
+      const found = new Map<string, { item: Record<string, unknown>; hits: number; rank: number }>();
+      pages.forEach((page, i) => {
+        (page.results ?? []).slice(0, 10).forEach((r: Record<string, string & number>, rank: number) => {
+          const key = `${seeds[i].type}:${r.id}`;
+          const prev = found.get(key);
+          if (prev) { prev.hits += 1; prev.rank = Math.min(prev.rank, rank); return; }
+          found.set(key, {
+            item: { ...slimResult(r, seeds[i].type, lang), because: { media_type: seeds[i].type, tmdb_id: seeds[i].id } },
+            hits: 1, rank,
+          });
+        });
+      });
+      const results = [...found.values()]
+        .sort((a, b) => b.hits - a.hits || a.rank - b.rank)
+        .slice(0, 30)
+        .map((f) => f.item);
       return reply({ results });
     }
 
