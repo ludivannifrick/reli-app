@@ -108,7 +108,7 @@
   function brand(big) {
     return '<div class="brand' + (big ? ' big' : '') + '"><img src="' + ART + 'reli-icon.webp" alt="" class="brand-icon"><span class="brand-name">reli<span>.</span></span></div>';
   }
-  // Reli peeking over a card, with a line in its butter speech bubble.
+  // Reli peeking over a card, with a line in its cream speech bubble.
   function reliSays(voice, text, art) {
     return '<section class="empty r-rings"><img class="reli-art" src="' + ART + (art || 'reli-hiding.webp') + '" alt="">' +
       '<p class="voice">' + esc(voice) + '</p>' + (text ? '<p class="empty-text">' + esc(text) + '</p>' : '') + '</section>';
@@ -260,8 +260,8 @@
       return h + reliSays(t('inviteInvalid'), '', 'reli-sofa.webp') +
         '<button class="ghost-btn" data-a="gologin">' + t('haveAccount') + '</button></div></div>';
     }
-    return h + '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-mate.webp" alt="">' +
-      '<h1>' + esc(t('invitedBy', { name: info.inviter_emoji + ' ' + info.inviter_name })) + '</h1>' +
+    return h + '<section class="auth-hero r-rings"><h1>' + esc(t('invitedBy', { name: info.inviter_emoji + ' ' + info.inviter_name })) + '</h1>' +
+      '<img class="reli-art" src="' + ART + 'reli-mate.webp" alt="">' +
       '<p class="voice">' + t('signupVoice') + '</p><p class="sub">' + t('signupSub') + '</p></section>' +
       '<form class="auth-form" data-form="signup">' +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" autocomplete="given-name" required value="' + esc(d.name || '') + '"></label>' +
@@ -277,7 +277,8 @@
     var me = state.me, d = state.draft;
     return '<div class="shell auth"><div class="auth-box">' +
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
-      '<h1>' + t('welcome') + '</h1><p class="voice">' + t('welcomeVoice') + '</p><div class="sub">' + t('completeProfile') + '</div>' +
+      '<section class="auth-hero r-rings"><h1>' + t('welcome') + '</h1><img class="reli-art" src="' + ART + 'reli-hiding.webp" alt="">' +
+      '<p class="voice">' + t('welcomeVoice') + '</p><p class="sub">' + t('completeProfile') + '</p></section>' +
       '<form class="auth-form" data-form="onboard">' +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" required value="' + esc(d.name != null ? d.name : me.name) + '"></label>' +
       '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username != null ? d.username : me.username || '') + '"></label>' +
@@ -354,22 +355,40 @@
   }
 
   // ---------- vistas ----------
+  // Mi perfil: pantalla propia, con flecha para volver.
+  function profileView() {
+    var me = state.me;
+    return '<div class="shell"><header class="page-top"><button class="back-btn" data-a="profile" aria-label="' + t('back') + '">' + ICON.back + '</button>' +
+      '<h1>' + t('myProfile') + '</h1></header><main class="content profile">' +
+      '<label class="field"><span class="small">' + t('usernameLabel') + '</span>' +
+      '<span class="at-input"><span aria-hidden="true">@</span><input class="text-input" data-a="myusername" pattern="[a-z0-9_]{3,20}" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" value="' + esc(state.draft.username != null ? state.draft.username : me.username) + '"' +
+      (state.profileError ? ' aria-invalid="true" aria-describedby="username-error"' : '') + '></span>' +
+      (state.profileError ? '<span class="error" id="username-error">' + esc(state.profileError) + '</span>' : '<span class="small muted">' + t('usernameHint') + '</span>') + '</label>' +
+      '<label class="field"><span class="small">' + t('myName') + '</span><input class="text-input" data-a="myname" maxlength="40" value="' + esc(me.name) + '"></label>' +
+      '<label class="field"><span class="small">' + t('myEmoji') + '</span>' + emojiField(me.emoji, 'profile') + '</label>' +
+      '<label class="field"><span class="small">' + t('myCountry') + '</span><select data-a="mycountry">' + countryOptions(me.country) + '</select>' +
+      '<span class="small muted">' + t('countryHint') + '</span></label>' +
+      '<label class="field"><span class="small">' + t('language') + '</span><select data-a="mylang">' +
+      I.languages.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === I.lang ? ' selected' : '') + '>' + l[2] + '</option>'; }).join('') + '</select></label>' +
+      '<button class="ghost-btn" data-a="logout">' + t('logout') + '</button></main></div>';
+  }
+
+  async function saveUsername(value) {
+    var name = value.trim().toLowerCase().replace(/^@/, '');
+    state.draft.username = name;
+    if (name === state.me.username) { state.profileError = ''; state.draft = {}; render(); return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(name)) { state.profileError = t('usernameHint'); render(); return; }
+    var r = await sb.from('profiles').update({ username: name }).eq('id', state.me.id);
+    if (r.error) { state.profileError = r.error.code === '23505' ? t('usernameTaken') : t('errGeneric'); render(); return; }
+    state.me.username = name; state.profileError = ''; state.draft = {};
+    toast(t('usernameSaved'));
+  }
+
   function header() {
     var nF = (state.genre !== 'Todos' ? 1 : 0) + (state.plat !== 'Todas' ? 1 : 0);
     var h = '<header class="header">' +
       '<div class="brand-row">' + brand() +
-      '<button class="avatar-btn" data-a="profile" aria-label="' + t('myProfile') + '" aria-expanded="' + state.showProfile + '">' + esc(state.me.emoji) + '</button></div>';
-    if (state.showProfile) {
-      h += '<div class="panel">' +
-        '<div class="label">' + t('myProfile') + ' · @' + esc(state.me.username) + '</div>' +
-        '<label class="field"><span class="small">' + t('myName') + '</span><input class="text-input" data-a="myname" maxlength="40" value="' + esc(state.me.name) + '"></label>' +
-        '<div class="two">' +
-        '<label class="field"><span class="small">' + t('myEmoji') + '</span>' + emojiField(state.me.emoji, 'profile') + '</label>' +
-        '<label class="field"><span class="small">' + t('myCountry') + '</span><select data-a="mycountry">' + countryOptions(state.me.country) + '</select></label>' +
-        '</div><div class="small">' + t('countryHint') + '</div>' +
-        '<div class="field"><span class="small">' + t('language') + '</span>' + langSwitch() + '</div>' +
-        '<button class="ghost-btn" data-a="logout">' + t('logout') + '</button></div>';
-    }
+      '<button class="avatar-btn" data-a="profile" aria-label="' + t('myProfile') + '">' + esc(state.me.emoji) + '</button></div>';
     h += '<label class="search">' + ICON.search + '<span class="sr-only">' + t('search') + '</span>' +
       '<input id="q" type="search" autocomplete="off" placeholder="' + t('searchPlaceholder') + '" value="' + esc(state.q) + '">' +
       (state.q ? '<button class="icon-btn" data-a="clearq" aria-label="' + t('clearSearch') + '">×</button>' : '') + '</label>';
@@ -656,6 +675,7 @@
     else if (!state.session) html = inviteToken ? signupView() : loginView();
     else if (!state.me) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '<div class="sub">' + t('loading') + '</div></div></div>';
     else if (state.onboarding) html = onboardingView();
+    else if (state.showProfile) html = profileView();
     else {
       var body = state.q.trim() ? searchView() : state.tab === 'lib' ? libView() : state.tab === 'rec' ? recView() : friendsView();
       html = '<div class="shell">' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
@@ -703,7 +723,7 @@
       case 'filters': state.showF = !state.showF; break;
       case 'genre': state.genre = v; break;
       case 'plat': state.plat = v; break;
-      case 'profile': state.showProfile = !state.showProfile; break;
+      case 'profile': state.showProfile = !state.showProfile; state.profileError = ''; state.draft = {}; window.scrollTo(0, 0); break;
       case 'pickemoji':
         // En el registro no re-renderizamos: se perderían los campos ya escritos.
         openEmojiPicker(function (u) {
@@ -806,6 +826,8 @@
     else if (a === 'comment') saveEntry(state.open, { comment: t.value.trim() || null });
     else if (a === 'private') saveEntry(state.open, { is_private: t.checked });
     else if (a === 'mycountry') { saveProfile({ country: t.value }); render(); }
+    else if (a === 'mylang') { I.set(t.value); state.genre = 'Todos'; render(); }
+    else if (a === 'myusername') { saveUsername(t.value); }
     else if (a === 'myname' && t.value.trim()) { saveProfile({ name: t.value.trim() }); }
   });
 

@@ -64,8 +64,8 @@
     },
     "accent": {
       "$type": "color",
-      "$value": "#F6CF6A",
-      "$description": "Highlights behind dark text. Never as text."
+      "$value": "#F3E7D0",
+      "$description": "Crema. Reli's speech bubble and soft highlights behind dark text. Never as text."
     },
     "text-on-accent": {
       "$type": "color",
@@ -89,8 +89,8 @@
     },
     "tint-butter": {
       "$type": "color",
-      "$value": "#FCECC1",
-      "$description": "Tinted backgrounds instead of flat fills. Butter 38% over surface."
+      "$value": "#F5ECDB",
+      "$description": "Cream tint for soft cards (name kept for compatibility)."
     },
     "tint-red": {
       "$type": "color",
