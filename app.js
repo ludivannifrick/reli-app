@@ -106,11 +106,11 @@
   }
 
   function brand(big) {
-    return '<div class="brand' + (big ? ' big' : '') + '"><img src="' + ART + 'reli-icono.svg" alt="" class="brand-icon"><span class="brand-name">reli<span>.</span></span></div>';
+    return '<div class="brand' + (big ? ' big' : '') + '"><img src="' + ART + 'reli-icon.webp" alt="" class="brand-icon"><span class="brand-name">reli<span>.</span></span></div>';
   }
   // Reli peeking over a card, with a line in its butter speech bubble.
   function reliSays(voice, text, art) {
-    return '<section class="empty r-rings"><img class="reli-art" src="' + ART + (art || 'reli-asomado.svg') + '" alt="">' +
+    return '<section class="empty r-rings"><img class="reli-art" src="' + ART + (art || 'reli-hiding.webp') + '" alt="">' +
       '<p class="voice">' + esc(voice) + '</p>' + (text ? '<p class="empty-text">' + esc(text) + '</p>' : '') + '</section>';
   }
   function langSwitch() {
@@ -240,7 +240,7 @@
   function loginView() {
     return '<div class="shell auth"><div class="auth-box">' +
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
-      '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-sentado-pochoclo.svg" alt="">' +
+      '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-popcorn.webp" alt="">' +
       '<p class="voice">' + t('loginVoice') + '</p>' +
       '<p class="sub">' + t('tagline') + '</p></section>' +
       '<form class="auth-form" data-form="login">' +
@@ -257,10 +257,10 @@
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>';
     if (!info) return h + '<div class="sub">' + t('loading') + '</div></div></div>';
     if (!info.valid) {
-      return h + reliSays(t('inviteInvalid'), '', 'reli-icono.svg') +
+      return h + reliSays(t('inviteInvalid'), '', 'reli-sofa.webp') +
         '<button class="ghost-btn" data-a="gologin">' + t('haveAccount') + '</button></div></div>';
     }
-    return h + '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-sentado-pochoclo.svg" alt="">' +
+    return h + '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-mate.webp" alt="">' +
       '<h1>' + esc(t('invitedBy', { name: info.inviter_emoji + ' ' + info.inviter_name })) + '</h1>' +
       '<p class="voice">' + t('signupVoice') + '</p><p class="sub">' + t('signupSub') + '</p></section>' +
       '<form class="auth-form" data-form="signup">' +
@@ -418,7 +418,7 @@
     if (state.searching && !state.results) return h + '<div class="empty">' + t('searching') + '</div>';
     var others = (state.results || []).filter(function (k) { return mineKeys.indexOf(k) < 0; }).map(view);
     if (others.length) h += '<div class="section"><div class="label">' + t('inTmdb') + '</div>' + others.map(rowCard).join('') + '</div>';
-    if (!h) h = q.length < 2 ? '<div class="empty">' + t('typeMore') + '</div>' : reliSays(t('notFoundVoice'), t('notFound'), 'reli-icono.svg');
+    if (!h) h = q.length < 2 ? '<div class="empty">' + t('typeMore') + '</div>' : reliSays(t('notFoundVoice'), t('notFound'), 'reli-sofa.webp');
     return h;
   }
 
