@@ -3,6 +3,7 @@
   var D = window.RELI_DATA;
   var C = window.RELI_CONFIG;
   var I = window.RELI_I18N;
+  var B = window.RELI_BADGES;
   var t = I.t;
   var IMG = 'https://image.tmdb.org/t/p/w342';
   var ART = 'assets/';
@@ -53,8 +54,8 @@
     if (d < 30) return t('agoD', { n: d });
     return new Date(iso).toLocaleDateString(I.locale(), { day: 'numeric', month: 'short' });
   }
-  function toast(msg) {
-    state.toast = msg; render();
+  function toast(msg, kind) {
+    state.toast = msg; state.toastKind = kind || ''; render();
     clearTimeout(toast.t);
     toast.t = setTimeout(function () { state.toast = ''; render(); }, 3500);
   }
@@ -203,6 +204,19 @@
     plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
 
+  // Lucide icons for the achievements, same stroke as the rest.
+  function lucide(paths) {
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  var BADGE_ICON = {
+    tv: lucide('<rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/>'),
+    flame: lucide('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+    'message-quote': lucide('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 12a2 2 0 0 0 2-2V8H8"/><path d="M14 12a2 2 0 0 0 2-2V8h-2"/>'),
+    send: lucide('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'),
+    stamp: lucide('<path d="M5 22h14"/><path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/><path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.69 0-3 1-3 3s1 2 1 3.5V13"/>'),
+    award: lucide('<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>')
+  };
+
   // ---------- datos ----------
   async function call(name, body) {
     var r = await sb.functions.invoke(name, { body: body });
@@ -271,7 +285,8 @@
     state.mine[k] = Object.assign({}, prev || {}, row, { updated_at: new Date().toISOString() });
     render();
     var r = await sb.from('entries').upsert(row, { onConflict: 'user_id,media_type,tmdb_id' });
-    if (r.error) { if (prev) state.mine[k] = prev; else delete state.mine[k]; fail(r.error); render(); }
+    if (r.error) { if (prev) state.mine[k] = prev; else delete state.mine[k]; fail(r.error); render(); return; }
+    checkBadges();
   }
 
   async function removeEntry(k) {
@@ -428,12 +443,81 @@
     return D.countries.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + esc(I.country(c[0])) + '</option>'; }).join('');
   }
 
+  // ---------- logros ----------
+  function myBadges() {
+    var recsSent = state.recs.filter(function (r) { return r.from_user === state.me.id; }).length;
+    return B.compute(Object.keys(state.mine).map(function (k) { return state.mine[k]; }), state.titles, recsSent);
+  }
+  function flag(code) {
+    return String.fromCodePoint.apply(null, code.split('').map(function (c) { return 0x1F1A5 + c.charCodeAt(0); }));
+  }
+
+  // Celebrates levels and stamps reached since the last check. The first check on a
+  // browser only remembers where you are, so nobody gets a pile of toasts at once.
+  function checkBadges() {
+    if (!state.me) return;
+    var storeKey = 'reli-badges:' + state.me.id, now = myBadges(), saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storeKey)); } catch (e) { /* private mode */ }
+    try { localStorage.setItem(storeKey, JSON.stringify(B.snapshot(now))); } catch (e) { /* private mode */ }
+    if (!saved) return;
+    var news = B.gained(B.fromSnapshot(saved), now);
+    if (!news.length) return;
+    var g = news[news.length - 1];
+    var msg = g.badge
+      ? t('toastBadge', { name: t('badge_' + g.badge.id), n: g.badge.level })
+      : t('toastStamp', { name: flag(g.stamp.country) + ' ' + I.country(g.stamp.country) });
+    // Let a toast that is already showing ("Sent to…") be read first.
+    setTimeout(function () { toast(msg, 'badge'); }, state.toast ? 1600 : 0);
+  }
+
+  // Titles saved before countries were stored: fetch them again, a few per visit.
+  var originsTried = false;
+  async function backfillOrigins() {
+    if (originsTried) return;
+    originsTried = true;
+    var missing = Object.keys(state.mine).filter(function (k) {
+      var row = state.titles[k];
+      return state.mine[k].status === 'watched' && row && 'origin_country' in row && row.origin_country == null;
+    }).slice(0, 30);
+    for (var i = 0; i < missing.length; i++) {
+      var p = missing[i].split(':');
+      try {
+        var d = await call('titles', { action: 'get', media_type: p[0], tmdb_id: +p[1] });
+        if (d.title.origin_country == null) return; // server not updated yet
+        state.titles[missing[i]] = d.title;
+      } catch (e) { return; }
+    }
+    if (missing.length) { checkBadges(); if (state.showProfile) render(); }
+  }
+
+  function achievementsView() {
+    var r = myBadges();
+    var h = '<section class="achievements" aria-labelledby="ach-title"><h2 id="ach-title">' + t('achievements') + '</h2><ul class="achvs">';
+    r.badges.forEach(function (b) {
+      var pct = b.next ? Math.round(100 * (b.count - b.prev) / (b.next - b.prev)) : 100;
+      h += '<li class="achv' + (b.level ? '' : ' locked') + '">' +
+        '<span class="achv-icon">' + BADGE_ICON[b.icon] + '</span>' +
+        '<span class="achv-text"><b>' + t('badge_' + b.id) + '</b>' +
+        '<span class="small muted">' + t('badge_' + b.id + '_what') + ' · ' + (b.level ? t('badgeLevel', { n: b.level }) : t('badgeLocked')) + '</span>' +
+        '<span class="achv-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><span style="width:' + pct + '%"></span></span>' +
+        '<span class="small muted">' + (b.next ? t('badgeProgress', { n: b.count, next: b.next }) : t('badgeMax')) + '</span></span>' +
+        '<span class="achv-pips" aria-hidden="true">' + rep('<i class="on"></i>', b.level) + rep('<i></i>', B.LEVELS - b.level) + '</span></li>';
+    });
+    h += '</ul><h3>' + t('stamps') + '</h3>';
+    h += r.stamps.length
+      ? '<ul class="stamps">' + r.stamps.map(function (st) {
+        return '<li class="stamp"><span aria-hidden="true">' + flag(st.country) + '</span> ' + esc(I.country(st.country)) + ' <span class="muted">×' + st.count + '</span></li>';
+      }).join('') + '</ul>'
+      : '<p class="small muted">' + t('stampsHint', { n: B.STAMP_AT }) + '</p>';
+    return h + '</section>';
+  }
+
   // ---------- vistas ----------
   // Mi perfil: pantalla propia, con flecha para volver.
   function profileView() {
     var me = state.me;
     return '<div class="shell"><header class="page-top"><button class="back-btn" data-a="profile" aria-label="' + t('back') + '">' + ICON.back + '</button>' +
-      '<h1>' + t('myProfile') + '</h1></header><main class="content profile">' +
+      '<h1>' + t('myProfile') + '</h1></header><main class="content profile">' + achievementsView() +
       '<label class="field"><span class="small">' + t('usernameLabel') + '</span>' +
       '<span class="at-input"><span aria-hidden="true">@</span><input class="text-input" data-a="myusername" pattern="[a-z0-9_]{3,20}" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" value="' + esc(state.draft.username != null ? state.draft.username : me.username) + '"' +
       (state.profileError ? ' aria-invalid="true" aria-describedby="username-error"' : '') + '></span>' +
@@ -884,7 +968,8 @@
       html = '<div class="shell">' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
     }
     if (state.a2hs) html += a2hsView();
-    if (state.toast) html += '<div class="toast" role="status">' + esc(state.toast) + '</div>';
+    if (state.toast) html += '<div class="toast' + (state.toastKind === 'badge' ? ' toast-badge' : '') + '" role="status">' +
+      (state.toastKind === 'badge' ? BADGE_ICON.award : '') + '<span>' + esc(state.toast) + '</span></div>';
     root.innerHTML = html;
     document.body.style.overflow = state.open ? 'hidden' : '';
     if (keep) {
@@ -1045,6 +1130,7 @@
     if (r.error) return fail(r.error.code === '23505' ? t('alreadySent') : r.error);
     state.recs.unshift(r.data);
     toast(t('toastSent', { name: friend(to).name }));
+    checkBadges();
   }
 
   root.addEventListener('input', function (ev) {
@@ -1145,6 +1231,8 @@
       loadAll().then(function () {
         state.onboarding = !state.me.username;
         render();
+        checkBadges();
+        backfillOrigins();
       }).catch(function (e) {
         fail(t('errLoadMine') + (e && e.message ? ' ' + e.message : ''));
       });

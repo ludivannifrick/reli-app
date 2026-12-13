@@ -87,6 +87,7 @@ create table if not exists public.titles (
   year                  smallint,
   poster_path           text,
   genre_ids             integer[] not null default '{}',
+  origin_country        text[],       -- países donde se hizo (ISO), para los sellos del Pasaporte
   seasons               jsonb,        -- {"1": 10, "2": 8}: episodios por temporada
   imdb_id               text,
   imdb_rating           numeric(3, 1),
@@ -100,6 +101,9 @@ create table if not exists public.titles (
 
 -- Para bases creadas antes del alemán (2026-12): suma la columna y el idioma 'de'.
 alter table public.titles add column if not exists title_de text;
+
+-- Para bases creadas antes de los logros (2026-12): países de origen de cada título.
+alter table public.titles add column if not exists origin_country text[];
 alter table public.profiles drop constraint if exists profiles_language_check;
 alter table public.profiles add constraint profiles_language_check check (language in ('es', 'en', 'de'));
 
