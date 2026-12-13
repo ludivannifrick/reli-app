@@ -295,4 +295,5 @@ select {
 .take-filter .chip { flex-shrink: 0; }
 
 /* ---------- recomendar ---------- */
-.rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: flex-start; padding: 0 16px; font-size: var(--font-size-small); }
+.rec-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ghost-btn.rec-btn { align-self: flex-start; padding: 0 16px; font-size: var(--font-size-small); }

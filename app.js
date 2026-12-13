@@ -21,7 +21,7 @@
     return {
       ready: false, session: null, me: null, onboarding: false, busy: false, error: '', draft: {}, inviteInfo: null,
       tab: 'lib', q: '', type: 'todo', genre: 'Todos', plat: 'Todas',
-      showF: false, verdict: null, tag: null, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
+      suggest: null, suggestFor: '', showF: false, verdict: null, tag: null, showProfile: false, showInvite: false, open: null, friend: null, recOpen: false,
       titles: {},     // "tv:123" -> fila de titles
       mine: {},       // "tv:123" -> mi fila de entries
       friendsEntries: [],
@@ -573,12 +573,50 @@
     return h;
   }
 
+  // Sugerencias propias: recomendaciones de TMDB a partir de lo que me gustó.
+  function seeds() {
+    return Object.keys(state.mine).map(view)
+      .filter(function (x) { return x.verdict === 'yes' || x.rating >= 4; })
+      .sort(function (a, b) { return (b.rating || 0) - (a.rating || 0) || ((b.updated || '') < (a.updated || '') ? -1 : 1); })
+      .slice(0, 6);
+  }
+  async function loadSuggest() {
+    var s = seeds(), sig = I.lang + '|' + s.map(function (x) { return x.k; }).join(',');
+    if (!s.length || state.suggestFor === sig) return;
+    state.suggestFor = sig; state.suggest = null;
+    try {
+      var d = await call('titles', { action: 'suggest', language: I.lang, seeds: s.map(function (x) { return { media_type: x.type, tmdb_id: x.id }; }) });
+      if (state.suggestFor !== sig) return;
+      d.results.forEach(function (r) { var k = keyOf(r); if (!state.titles[k]) state.titles[k] = r; });
+      state.suggest = d.results.map(function (r) { return { k: keyOf(r), because: key(r.because.media_type, r.because.tmdb_id) }; });
+    } catch (e) {
+      console.error(e); state.suggest = [];
+    }
+    render();
+  }
+
+  function suggestView() {
+    if (!seeds().length) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('suggestHint') + '</div></div>';
+    if (!state.suggest) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('loading') + '</div></div>';
+    var list = state.suggest.filter(function (s) { return !state.mine[s.k] && passes(view(s.k)); }).slice(0, 12);
+    if (!list.length) return '';
+    return '<div class="section"><div class="label">' + t('forYourTaste') + '</div>' + list.map(function (s) {
+      var x = view(s.k);
+      var meta = [x.kindLabel, x.year].concat(x.genres.slice(0, 2)).filter(Boolean).join(' · ');
+      return '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
+        '<div class="body"><div class="why">' + t('becauseYouLiked', { title: esc(view(s.because).title) }) + '</div>' +
+        '<div class="row-title">' + esc(x.title) + '</div><div class="small">' + esc(meta) + '</div></div></button>';
+    }).join('') + '</div>';
+  }
+
   function recView() {
     var uid = state.me.id;
     var recs = state.recs.filter(function (r) { return r.to_user === uid && passes(view(keyOf(r))); });
-    var h = '<div class="section tight"><h1>' + t('forYouTitle') + '</h1><div class="sub">' + t('forYouSub') + '</div></div>';
-    if (!recs.length) return h + reliSays(t('forYouEmptyVoice'), t('forYouEmpty'));
-    return h + recs.map(function (r) {
+    loadSuggest();
+    var h = '<div class="section tight"><h1>' + t('forYouTitle') + '</h1></div>';
+    if (!recs.length && !seeds().length) return h + reliSays(t('forYouEmptyVoice'), t('forYouEmpty'));
+    if (!recs.length) return h + suggestView();
+    return h + '<div class="section"><div class="label">' + t('fromFriends') + '</div>' + recs.map(function (r) {
       var x = view(keyOf(r)), fr = friend(r.from_user);
       var fe = state.friendsEntries.filter(function (e) { return e.user_id === r.from_user && keyOf(e) === x.k; })[0];
       var b = badgeFor(x);
@@ -590,7 +628,7 @@
         (r.note ? '<div class="quote">“' + esc(r.note) + '”</div>' : '') +
         (fe && fe.rating ? '<div class="small">' + esc(fr.name) + ' ' + rep(fr.emoji, fe.rating) + '</div>' : '') +
         '<div class="badge' + (b[1] ? ' on' : '') + '">' + esc(b[0]) + '</div></div></button>';
-    }).join('');
+    }).join('') + '</div>' + suggestView();
   }
 
   function inviteUrl(token) { return location.origin + location.pathname + '?i=' + token; }
@@ -693,24 +731,28 @@
     if (!loaded) return h + '<div class="empty">' + t('loading') + '</div></div></div></div>';
 
     // Recomendar es otra acción: no cambia mi videoteca, se la manda a otros.
+    // Si ya la vi, recomendarla es lo principal; si no, lo principal es guardarla.
+    var saved = x.status === 'watched' || x.status === 'watching', recBlock = '';
     if (state.friends.length) {
-      h += '<div class="field"><button class="ghost-btn rec-btn" data-a="rec" aria-expanded="' + state.recOpen + '">' + ICON.send + t('recShort') + '</button>';
+      recBlock += '<div class="field"><button class="' + (saved ? 'primary-btn' : 'ghost-btn') + ' rec-btn" data-a="rec" aria-expanded="' + state.recOpen + '">' + ICON.send + t('recShort') + '</button>';
       if (state.recOpen) {
-        h += '<div class="panel"><div class="label">' + t('recommendTo') + '</div>' +
+        recBlock += '<div class="panel"><div class="label">' + t('recommendTo') + '</div>' +
           '<div class="chips">' + state.friends.map(function (f) {
             var done = sent.indexOf(f.id) >= 0;
             return '<button class="send-chip' + (done ? ' done' : '') + '" data-a="send" data-v="' + f.id + '"' + (done ? ' disabled' : '') + '>' + esc(f.emoji + ' ' + f.name) + (done ? ' ✓' : '') + '</button>';
           }).join('') + '</div>' +
           '<input class="text-input" id="recnote" maxlength="500" placeholder="' + t('noteOptional') + '"></div>';
       }
-      if (sent.length) h += '<div class="note">' + t('youSent', { title: esc(x.title), names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</div>';
-      h += '</div>';
+      if (sent.length) recBlock += '<div class="note">' + t('youSent', { title: esc(x.title), names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</div>';
+      recBlock += '</div>';
     }
+    if (saved) h += recBlock;
 
     h += '<div class="field"><div class="label">' + t('myStatus') + '</div><div class="status-row">' +
       ['want', 'watching', 'watched'].map(function (s) {
         return '<button data-a="status" data-v="' + s + '" aria-pressed="' + (x.status === s) + '">' + t(s) + '</button>';
       }).join('') + '</div></div>';
+    if (!saved) h += recBlock;
 
     if (x.status === 'watching' && x.type === 'tv') {
       h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div><div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div></div>' +
@@ -834,7 +876,7 @@
     var a = el.dataset.a, v = el.dataset.v, k = el.dataset.id || state.open;
     var x;
     switch (a) {
-      case 'tab': state.tab = v; window.scrollTo(0, 0); break;
+      case 'tab': state.tab = v; window.scrollTo(0, 0); if (v === 'rec') loadSuggest(); break;
       case 'type': state.type = v; break;
       case 'desktopok': stored(sessionStorage, 'reli-desktop-ok', '1'); break;
       case 'a2hsclose': state.a2hs = false; stored(localStorage, 'reli-a2hs-seen', '1'); break;
