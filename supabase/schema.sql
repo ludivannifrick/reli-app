@@ -445,3 +445,19 @@ create policy recs_delete on public.recommendations for delete to authenticated
   using (from_user = auth.uid());
 revoke update on public.recommendations from authenticated;
 grant update (seen_at) on public.recommendations to authenticated;
+
+-- ============================================================
+-- Permisos de tabla
+-- ============================================================
+-- Los proyectos nuevos de Supabase no exponen las tablas solos: hay que darles
+-- acceso explícito. RLS (arriba) sigue decidiendo qué filas ve cada uno.
+
+grant usage on schema public to anon, authenticated, service_role;
+grant select on all tables in schema public to authenticated;
+grant insert, update, delete on public.entries to authenticated;
+grant insert, delete on public.recommendations to authenticated;
+grant delete on public.friend_requests to authenticated;
+grant usage on all sequences in schema public to authenticated;
+grant all on all tables in schema public to service_role;
+grant usage on all sequences in schema public to service_role;
+grant execute on function public.is_friend(uuid) to authenticated;
