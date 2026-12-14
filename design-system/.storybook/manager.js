@@ -5,7 +5,7 @@ addons.setConfig({
   theme: create({
     base: 'light',
     brandTitle:
-      '<span style="display:flex;align-items:center;gap:10px;font-weight:700"><img src="reli-icono.svg" alt="" width="36" height="36" style="border-radius:10px">Reli design system</span>',
+      '<span style="display:flex;align-items:center;gap:10px;font-weight:700"><img src="reli-icon.webp" alt="" width="36" height="36" style="border-radius:10px">Reli design system</span>',
     brandTarget: '_self',
     colorPrimary: '#D7322F',
     colorSecondary: '#8E1F2B',

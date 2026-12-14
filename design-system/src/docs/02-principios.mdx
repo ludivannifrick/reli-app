@@ -2,6 +2,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Fundamentos/Principios" />
 
+<div className="l-es">
+
 # Principios
 
 Dieciséis reglas de interfaz, y cómo las aplica Reli. Cada una tiene un lugar concreto en los tokens o en los componentes.
@@ -14,13 +16,13 @@ Dieciséis reglas de interfaz, y cómo las aplica Reli. Cada una tiene un lugar 
 | 2 | Lo que se parece se ve y se comporta igual | Todos los controles miden 48 px de alto, usan `--radius-md` y el mismo borde. Un solo estilo de foco para toda la app. |
 | 3 | Lo que hace cosas distintas se ve distinto | Botón primario relleno, secundario con borde, terciario como texto. Un filtro (chip) es redondo; una acción (botón) no. |
 | 4 | Jerarquía clara: la acción principal resalta | Un solo botón primario por pantalla. Si entrecerrás los ojos, lo rojo es lo que se hace. |
-| 5 | Sacá lo que sobra | Sin degradados, una sombra suave para tarjetas y nada más. Los bordes decorativos (`--color-border`) son muy suaves y opcionales. |
+| 5 | Sacá lo que sobra | Sin degradados, una sombra suave para tarjetas y nada más. Textos cortos: nada de explicaciones de dos líneas. |
 
 ## Color y contraste
 
 | # | Regla | En Reli |
 | --- | --- | --- |
-| 6 | Empezá en blanco y negro; color con propósito | La base es crema y tinta. El rojo balde se reserva para lo que se toca: acción principal y progreso. La manteca resalta lo que estás viendo. |
+| 6 | Empezá en blanco y negro; color con propósito | La base es crema y tinta. El rojo balde es el acento principal en los dos temas y se reserva para lo que se toca. La crema resalta el globito de Reli. |
 | 7 | Controles con contraste de 3:1 o más | Bordes de inputs y chips usan `--color-border-control`, verificado en ambos temas. |
 | 8 | Texto chico con contraste de 4.5:1 o más | Todo texto, incluido el secundario, pasa 4.5:1. Ver la tabla en [Color](?path=/docs/fundamentos-color--specs). |
 | 9 | No depender solo del color | Estados con ícono y palabra ("Vista" con tilde). Chips seleccionados con tilde y negrita. Errores con ícono y mensaje. Pestaña actual con negrita y fondo. |
@@ -29,10 +31,51 @@ Dieciséis reglas de interfaz, y cómo las aplica Reli. Cada una tiene un lugar 
 
 | # | Regla | En Reli |
 | --- | --- | --- |
-| 10 | Una sola sans serif | **Rubik** para todo: títulos, interfaz, texto largo y la voz de Reli. El acento de los títulos sale de la itálica, no de otra fuente. |
+| 10 | Una sola sans serif | **Rubik** para todo: títulos, interfaz, texto largo y la voz de Reli. |
 | 11 | Minúsculas altas | En Rubik la minúscula ocupa el 52% del tamaño de la letra, así que se lee bien a 13 px. |
 | 12 | Pocas mayúsculas; escribir como oración | Títulos y botones en tipo oración: "Mi videoteca", "Quiero verla". Nada de etiquetas en mayúsculas. |
-| 13 | Solo dos pesos | `--font-weight-regular` (400) y `--font-weight-bold` (700). La palabra de acento de un título va en bold itálica. |
-| 14 | Nada de negro puro | El texto es tinta `#3A2A22` sobre crema. En oscuro, humo `#F5EDE0` sobre noche `#1E1714`. No hay `#000` ni `#FFF` de fondo. |
-| 15 | Alineado a la izquierda | `text-align: left` en la base. Ni el estado vacío se centra. |
+| 13 | Solo dos pesos | `--font-weight-regular` (400) y `--font-weight-bold` (700). Sin itálicas: la palabra de acento de un título solo cambia de color. |
+| 14 | Nada de negro puro | El texto es tinta `#3A2A22` sobre crema. En oscuro, humo `#F5EDE0` sobre noche `#121111`. No hay `#000` ni `#FFF` de fondo. |
+| 15 | Alineado a la izquierda | `text-align: left` en la base. La excepción es Reli: el osito y su globito van centrados. |
 | 16 | Interlineado de 1.5 a 2 en texto largo | `--font-line-height-base` 1.5 para la UI y `--font-line-height-long` 1.65 para sinopsis y comentarios. Los títulos cortos usan 1.25. |
+
+</div>
+
+<div className="l-en">
+
+# Principles
+
+Sixteen interface rules, and how Reli applies them. Each one has a concrete place in the tokens or the components.
+
+## Structure
+
+| # | Rule | In Reli |
+| --- | --- | --- |
+| 1 | Use space to group what belongs together | 4 px scale. Inside a group, `--space-2` or `--space-3`; between groups, `--space-5` or more. No divider lines when space is enough. |
+| 2 | What looks alike behaves alike | Every control is 48 px tall, uses `--radius-md` and the same border. One focus style for the whole app. |
+| 3 | What does different things looks different | Primary button filled, secondary outlined, tertiary as text. A filter (chip) is round; an action (button) isn't. |
+| 4 | Clear hierarchy: the main action stands out | One primary button per screen. If you squint, the red thing is what you do. |
+| 5 | Remove what's extra | No gradients, one soft shadow for cards and nothing else. Short copy: no two-line explanations. |
+
+## Color and contrast
+
+| # | Rule | In Reli |
+| --- | --- | --- |
+| 6 | Start in black and white; color with a purpose | The base is cream and ink. Bucket red is the main accent in both themes, kept for what you can tap. Cream highlights Reli's speech bubble. |
+| 7 | Controls at 3:1 contrast or more | Input and chip borders use `--color-border-control`, checked in both themes. |
+| 8 | Small text at 4.5:1 contrast or more | All text, secondary included, passes 4.5:1. See the table in [Color](?path=/docs/fundamentos-color--specs). |
+| 9 | Don't rely on color alone | Statuses have an icon and a word ("Watched" with a check). Selected chips have a check and bold text. Errors have an icon and a message. The current tab is bold with a background. |
+
+## Typography
+
+| # | Rule | In Reli |
+| --- | --- | --- |
+| 10 | A single sans serif | **Rubik** for everything: titles, UI, long text and Reli's voice. |
+| 11 | Tall lowercase | Rubik's x-height is 52% of the font size, so it reads well at 13 px. |
+| 12 | Few capitals; write in sentence case | Titles and buttons in sentence case: "My library", "Want to watch". No all-caps labels. |
+| 13 | Only two weights | `--font-weight-regular` (400) and `--font-weight-bold` (700). No italics: a title's accent word only changes color. |
+| 14 | No pure black | Text is ink `#3A2A22` on cream. In dark, smoke `#F5EDE0` on night `#121111`. No `#000` or `#FFF` backgrounds. |
+| 15 | Left aligned | `text-align: left` at the base. The exception is Reli: the bear and its bubble are centered. |
+| 16 | 1.5 to 2 line height for long text | `--font-line-height-base` 1.5 for the UI and `--font-line-height-long` 1.65 for synopses and comments. Short titles use 1.25. |
+
+</div>

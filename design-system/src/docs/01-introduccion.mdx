@@ -2,7 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Introducción" />
 
-<img src="reli-sentado-pochoclo.svg" alt="" width="200" />
+<img src="reli-popcorn.webp" alt="" width="200" />
+
+<div className="l-es">
 
 # Design system de Reli
 
@@ -14,6 +16,7 @@ Este sistema reúne todo lo que hace falta para que la app se vea y se comporte 
 
 - **Tokens.** Una sola fuente de verdad en `tokens/tokens.json`. El script `npm run tokens` genera `dist/tokens.css` (variables CSS) y `dist/tokens.json` (valores resueltos). Nada se escribe a mano en dos lugares.
 - **Dos temas.** *Pochoclo* (claro) y *Función de noche* (oscuro). Los componentes solo usan tokens semánticos (`--color-text`, `--color-primary`), así que cambian de tema sin tocar su CSS. Probalo con el selector "Tema" de la barra de arriba.
+- **Dos idiomas.** Español e inglés, con el selector "Idioma" de la barra de arriba.
 - **Contraste verificado.** `npm run contrast` calcula el contraste WCAG de cada par de colores que usan los componentes, en los dos temas, y falla el build si alguno no llega al mínimo.
 - **Componentes sin framework.** HTML, CSS y JavaScript plano, igual que la app. Cada componente es una función que devuelve HTML y una hoja de estilos con prefijo `r-`.
 
@@ -37,3 +40,44 @@ el.innerHTML = Button({ label: 'Recomendar', iconName: 'send' });
 | `npm run contrast` | Revisa el contraste de todos los pares de colores |
 | `npm run storybook` | Levanta esta documentación en `localhost:6006` |
 | `npm run build-storybook` | Genera la versión estática para publicar |
+
+</div>
+
+<div className="l-en">
+
+# Reli design system
+
+Reli (from the Spanish "recomendame una peli", "recommend me a movie") is an app to keep track of what you watched, check IMDb and Rotten Tomatoes scores before starting something, and recommend it to your friends.
+
+This system holds everything the app needs to look and behave the same on every screen: tokens, components, states and accessibility rules.
+
+## How it's built
+
+- **Tokens.** A single source of truth in `tokens/tokens.json`. `npm run tokens` generates `dist/tokens.css` (CSS variables) and `dist/tokens.json` (resolved values). Nothing is written by hand in two places.
+- **Two themes.** *Pochoclo* (light) and *Función de noche* (dark). Components only use semantic tokens (`--color-text`, `--color-primary`), so they switch themes without touching their CSS. Try the "Tema" switch in the top bar.
+- **Two languages.** Spanish and English, with the "Idioma" switch in the top bar.
+- **Checked contrast.** `npm run contrast` computes the WCAG contrast of every color pair the components use, in both themes, and fails the build if one falls short.
+- **No framework.** Plain HTML, CSS and JavaScript, like the app. Each component is a function that returns HTML, plus a stylesheet with the `r-` prefix.
+
+## Using it in the app
+
+```html
+<link rel="stylesheet" href="design-system/src/index.css">
+```
+
+```js
+import { Button, StatusBadge } from './design-system/src/index.js';
+
+el.innerHTML = Button({ label: 'Recommend', iconName: 'send' });
+```
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run tokens` | Generates the CSS and JSON from `tokens.json` |
+| `npm run contrast` | Checks the contrast of every color pair |
+| `npm run storybook` | Runs these docs on `localhost:6006` |
+| `npm run build-storybook` | Builds the static version to publish |
+
+</div>
