@@ -201,6 +201,8 @@
     back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
     grid: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
     list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>',
+    save: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="M12 7v6M9 10h6"/></svg>',
+    saved: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
     plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
   };
 
@@ -587,15 +589,24 @@
       '<div class="badge' + (b[1] ? ' on' : '') + '">' + esc(b[0]) + '</div></div></button>';
   }
 
+  // Quick "save for later" toggle next to a card, for titles not started yet.
+  function withSave(x, card) {
+    if (x.status && x.status !== 'want') return card;
+    var on = x.status === 'want';
+    return '<div class="save-wrap">' + card + '<button class="save-btn" data-a="want" data-id="' + x.k + '" aria-pressed="' + on + '" aria-label="' +
+      t(on ? 'removeWant' : 'addWant') + ': ' + esc(x.title) + '" title="' + t(on ? 'removeWant' : 'addWant') + '">' + (on ? ICON.saved : ICON.save) + '</button></div>';
+  }
+  function saveCard(x) { return withSave(x, rowCard(x)); }
+
   function searchView() {
     var q = norm(state.q.trim());
     var mine = Object.keys(state.mine).map(view).filter(function (x) { return norm(x.title).indexOf(q) >= 0; });
     var mineKeys = mine.map(function (x) { return x.k; });
     var h = '';
-    if (mine.length) h += '<div class="section"><div class="label">' + t('inLibrary') + '</div>' + mine.map(rowCard).join('') + '</div>';
+    if (mine.length) h += '<div class="section"><div class="label">' + t('inLibrary') + '</div>' + mine.map(saveCard).join('') + '</div>';
     if (state.searching && !state.results) return h + '<div class="empty">' + t('searching') + '</div>';
     var others = (state.results || []).filter(function (k) { return mineKeys.indexOf(k) < 0; }).map(view);
-    if (others.length) h += '<div class="section"><div class="label">' + t('inTmdb') + '</div>' + others.map(rowCard).join('') + '</div>';
+    if (others.length) h += '<div class="section"><div class="label">' + t('inTmdb') + '</div>' + others.map(saveCard).join('') + '</div>';
     if (!h) h = q.length < 3 ? '<div class="empty">' + t('typeMore') + '</div>' : reliSays(t('notFoundVoice'), t('notFound'), 'reli-sofa.webp');
     return h;
   }
@@ -632,7 +643,9 @@
     var want = f.filter(function (x) { return x.status === 'want'; });
     var nSeen = items.filter(function (x) { return x.status === 'watched'; }).length;
     var nW = items.filter(function (x) { return x.status === 'watching'; }).length;
-    var h = '<div class="title-row"><h1>' + t('libraryTitle') + '</h1><div class="small">' + t('libStats', { seen: nSeen, watching: nW }) + '</div></div>';
+    var nWant = items.filter(function (x) { return x.status === 'want'; }).length;
+    var h = '<div class="title-row"><h1>' + t('libraryTitle') + '</h1><div class="small">' + t('libStats', { seen: nSeen, watching: nW }) +
+      (nWant ? ' · ' + t('wantStat', { n: nWant }) : '') + '</div></div>';
     if (!items.length) return h + reliSays(t('libEmptyVoice'), t('libEmpty'));
     if (watching.length) {
       h += '<div class="section"><div class="label">' + t('watchingNow') + '</div>' + watching.map(function (x) {
@@ -644,6 +657,9 @@
           (x.eps ? '<div class="bar"><div style="width:' + pct + '%"></div></div>' : '') + '</div>' +
           (x.type === 'tv' ? '<button class="ghost-btn" data-a="ep" data-id="' + x.k + '" data-v="1">' + t('plusEp') + '</button>' : '') + '</div>';
       }).join('') + '</div>';
+    }
+    if (want.length) {
+      h += '<div class="section"><div class="label">' + t('wantList') + '</div><div class="list">' + want.map(saveCard).join('') + '</div></div>';
     }
     h += '<div class="section"><div class="title-row"><div class="label">' + t('seenList') + '</div>' +
       '<div class="segmented layout" role="group" aria-label="' + t('seenList') + '">' + ['grid', 'list'].map(function (l) {
@@ -662,11 +678,6 @@
         (x.rating ? score(state.me.emoji, x.rating) : '') + '</button>';
     }).join('') + '</div>' : '<div class="empty">' + t('noneWithFilters') + '</div>';
     h += '</div>';
-    if (want.length) {
-      h += '<div class="section"><div class="label">' + t('wantList') + '</div>' + want.map(function (x) {
-        return '<button class="dashed" data-a="open" data-id="' + x.k + '"><span class="row-title">' + esc(x.title) + '</span><span class="small">IMDb ' + x.imdb + ' · RT ' + x.rt + '</span></button>';
-      }).join('') + '</div>';
-    }
     return h;
   }
 
@@ -699,14 +710,14 @@
     if (!state.suggest) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('loading') + '</div></div>';
     if (state.suggestErr) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t('suggestErr') +
       ' <button class="link-btn" data-a="resuggest">' + t('retry') + '</button></div></div>';
-    var list = state.suggest.filter(function (s) { return !state.mine[s.k] && passes(view(s.k)); }).slice(0, 12);
+    var list = state.suggest.filter(function (s) { return (!state.mine[s.k] || state.mine[s.k].status === 'want') && passes(view(s.k)); }).slice(0, 12);
     if (!list.length) return '<div class="section"><div class="label">' + t('forYourTaste') + '</div><div class="empty">' + t(state.suggest.length ? 'noneWithFilters' : 'suggestNone') + '</div></div>';
     return '<div class="section"><div class="label">' + t('forYourTaste') + '</div>' + list.map(function (s) {
       var x = view(s.k);
       var meta = [x.kindLabel, x.year].concat(x.genres.slice(0, 2)).filter(Boolean).join(' · ');
-      return '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
+      return withSave(x, '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
         '<div class="body"><div class="why">' + t('becauseYouLiked', { title: esc(view(s.because).title) }) + '</div>' +
-        '<div class="row-title">' + esc(x.title) + '</div><div class="small">' + esc(meta) + '</div></div></button>';
+        '<div class="row-title">' + esc(x.title) + '</div><div class="small">' + esc(meta) + '</div></div></button>');
     }).join('') + '</div>';
   }
 
@@ -1084,6 +1095,11 @@
         if ((v === 'watched' || v === 'watching') && !x.country) patch.watched_country = state.me.country;
         if (v === 'watching' && x.type === 'tv' && !state.mine[k]) { patch.season = 1; patch.episode = 1; }
         saveEntry(k, patch); return;
+      case 'want':
+        x = view(k);
+        if (x.status === 'want') { removeEntry(k); toast(t('toastUnwanted')); return; }
+        if (x.status) return;
+        saveEntry(k, { status: 'want' }); toast(t('toastWanted', { title: x.title })); return;
       case 'rate': saveEntry(k, { rating: view(k).rating === +v ? null : +v }); return;
       case 'verdict':
         x = view(k);
