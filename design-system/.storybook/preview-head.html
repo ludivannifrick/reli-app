@@ -1,3 +1,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,700;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&display=swap">
+<style>
+  /* Bilingual docs: show only the text for the current language. */
+  html:not([lang="en"]) .l-en, html[lang="en"] .l-es { display: none !important; }
+  .sbdocs span.l-es, .sbdocs span.l-en { font: inherit; color: inherit; }
+  /* Docs pages follow the theme toolbar too, not only the stories. */
+  .sbdocs.sbdocs-wrapper, .sb-show-main, .docs-story { background: var(--color-bg) !important; }
+  .sbdocs.sbdocs-wrapper { color: var(--color-text); }
+  .sbdocs.sbdocs-content :is(h1, h2, h3, h4, p, li, td, th):not(.docs-story *) { color: var(--color-text); }
+  .sbdocs.sbdocs-content :is(tr, td, th):not(.docs-story *) { background: transparent !important; border-color: var(--color-border) !important; }
+  .sbdocs.sbdocs-content a:not(.docs-story *) { color: var(--color-link); }
+  .sbdocs.sbdocs-content .docblock-argstable td span:not(.docs-story *) { color: var(--color-text-muted); }
+  .sbdocs.sbdocs-content :not(pre) > code { background: var(--color-surface-sunken); color: var(--color-text); border-color: var(--color-border); }
+</style>
