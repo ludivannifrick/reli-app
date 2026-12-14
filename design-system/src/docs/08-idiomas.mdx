@@ -2,6 +2,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Idiomas" />
 
+<div className="l-es">
+
 # Idiomas
 
 Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario elige con el [selector de idioma](?path=/docs/componentes-selector-de-idioma--specs).
@@ -11,7 +13,7 @@ Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario el
 - Los textos fijos de los componentes ("Viendo", "Mi videoteca", "5 de 10") viven en `src/i18n.js`, con una entrada por idioma.
 - La app pone el idioma en `<html lang="es">` o `lang="en"`, y cada componente lo lee de ahí con `t('clave')`.
 - Los datos (títulos, sinopsis, comentarios) no se traducen: vienen de TMDB en el idioma elegido, o como los escribió cada persona.
-- En esta documentación, el selector "Idioma" de la barra de arriba cambia los componentes.
+- En esta documentación, el selector "Idioma" de la barra de arriba cambia los textos y los componentes. Los nombres del menú de la izquierda quedan en español.
 
 ## Reglas para escribir
 
@@ -21,3 +23,29 @@ Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario el
 - **Nada de texto dentro de imágenes.** El globito de Reli es texto de verdad, así se traduce.
 - **La voz de Reli se adapta, no se traduce literal.** "Sí, me quedé todo el domingo" pasa a algo como "Yep, spent all Sunday on it".
 - **Una clave por frase entera.** No se arman frases pegando pedazos ("de" + "5"), salvo números simples, porque el orden cambia entre idiomas.
+
+</div>
+
+<div className="l-en">
+
+# Languages
+
+Reli is in **Spanish** (Rioplatense, with voseo) and **English**. People pick with the [language switch](?path=/docs/componentes-selector-de-idioma--specs).
+
+## How it works
+
+- Fixed component strings ("Watching", "My library", "5 of 10") live in `src/i18n.js`, with one entry per language.
+- The app sets the language on `<html lang="es">` or `lang="en"`, and every component reads it from there with `t('key')`.
+- Data (titles, synopses, comments) isn't translated: it comes from TMDB in the chosen language, or as each person wrote it.
+- In these docs, the "Idioma" switch in the top bar changes the text and the components. The menu names on the left stay in Spanish.
+
+## Writing rules
+
+- **Leave room.** Spanish usually runs 20% to 30% longer than English. No button or label has a fixed width: everything grows with the text or wraps.
+- **Sentence case in both languages.** "My library", not "My Library".
+- **Numbers and dates with `Intl`.** The score is "8,7" in Spanish and "8.7" in English: `new Intl.NumberFormat(lang).format(8.7)`. Same for dates and durations.
+- **No text inside images.** Reli's bubble is real text, so it gets translated.
+- **Reli's voice is adapted, not translated literally.** "Sí, me quedé todo el domingo" becomes something like "Yep, spent all Sunday on it".
+- **One key per whole sentence.** Don't build sentences by gluing pieces ("of" + "5"), except simple numbers, because word order changes between languages.
+
+</div>

@@ -3,14 +3,38 @@ import { MotionTable } from './blocks.jsx';
 
 <Meta title="Fundamentos/Movimiento" />
 
+<div className="l-es">
+
 # Movimiento
 
 El movimiento explica qué pasó, no decora. Si no ayuda a entender un cambio, no va.
 
+</div>
+<div className="l-en">
+
+# Motion
+
+Motion explains what happened, it doesn't decorate. If it doesn't help you follow a change, it goes.
+
+</div>
+
 <MotionTable />
+
+<div className="l-es">
 
 - **fast (120 ms):** hover, presionar, activar un chip.
 - **base (200 ms):** cambios chicos de posición o tamaño, como la barra de progreso.
 - **slow (320 ms):** la hoja de detalle entrando desde abajo.
 - **enter** para lo que aparece, **exit** para lo que se va, **standard** para el resto.
 - **Reducir movimiento:** si el sistema tiene activado "reducir movimiento", todas las duraciones pasan a 0 desde los tokens, sin tocar los componentes.
+
+</div>
+<div className="l-en">
+
+- **fast (120 ms):** hover, press, toggling a chip.
+- **base (200 ms):** small changes in position or size, like the progress bar.
+- **slow (320 ms):** the detail sheet sliding in from the bottom.
+- **enter** for what appears, **exit** for what leaves, **standard** for the rest.
+- **Reduced motion:** if the system has "reduce motion" on, every duration drops to 0 from the tokens, without touching the components.
+
+</div>

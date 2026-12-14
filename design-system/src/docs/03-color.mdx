@@ -3,29 +3,71 @@ import { Palette, SemanticColors, ContrastTable } from './blocks.jsx';
 
 <Meta title="Fundamentos/Color" />
 
+<div className="l-es">
+
 # Color
 
 La identidad pochoclo, ajustada para que todo pase WCAG AA. Hay dos capas: **primitivos** (la paleta, con nombre propio) y **semánticos** (para qué se usa cada color). Los componentes solo usan los semánticos.
 
 ## Paleta
 
+</div>
+<div className="l-en">
+
+# Color
+
+The popcorn identity, tuned so everything passes WCAG AA. There are two layers: **primitives** (the palette, with names) and **semantic tokens** (what each color is for). Components only use the semantic ones.
+
+## Palette
+
+</div>
+
 <Palette />
 
-Caramelo es solo decorativo (ilustraciones, el osito). Sobre crema no llega a 3:1, así que nunca se usa para texto ni controles.
+<div className="l-es">
+
+Caramelo y manteca son solo decorativos (ilustraciones, el osito). Nunca se usan para texto ni controles.
 
 ## Tokens semánticos
 
+</div>
+<div className="l-en">
+
+Caramel and butter are decorative only (illustrations, the bear). They're never used for text or controls.
+
+## Semantic tokens
+
+</div>
+
 <SemanticColors />
+
+<div className="l-es">
 
 ### Reglas de uso
 
-- **Primario** (`--color-primary`): la acción principal de la pantalla. En claro es el rojo balde; en oscuro pasa a manteca, porque el rojo sobre noche no llega al contraste.
+- **Primario** (`--color-primary`): la acción principal de la pantalla. Es el rojo balde en los dos temas.
 - **Seleccionado** (`--color-surface-selected`): chips y segmentos activos. Es tinta en claro y humo en oscuro: el estado se nota por contraste y por la tilde, no por un color nuevo.
-- **Acento** (`--color-accent`): manteca, siempre detrás de texto oscuro. Nunca como color de texto.
+- **Acento** (`--color-accent`): crema, para el globito de Reli y los resaltados, siempre con texto oscuro encima. Nunca como color de texto.
 - **Borde de control** vs **borde**: el primero es para todo lo que se toca y pasa 3:1. El segundo es decorativo y no se usa para delimitar controles.
 
 ## Contraste verificado
 
 Esta tabla se calcula en vivo desde los tokens. El mismo cálculo corre en `npm run contrast` y frena el build si algo falla.
+
+</div>
+<div className="l-en">
+
+### Usage rules
+
+- **Primary** (`--color-primary`): the screen's main action. It's bucket red in both themes.
+- **Selected** (`--color-surface-selected`): active chips and segments. Ink in light and smoke in dark: the state shows through contrast and the check, not a new color.
+- **Accent** (`--color-accent`): cream, for Reli's speech bubble and highlights, always with dark text on top. Never as a text color.
+- **Control border** vs **border**: the first is for everything you can tap and passes 3:1. The second is decorative and never outlines controls.
+
+## Checked contrast
+
+This table is computed live from the tokens. The same check runs in `npm run contrast` and stops the build if anything fails.
+
+</div>
 
 <ContrastTable />

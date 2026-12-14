@@ -2,6 +2,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Accesibilidad" />
 
+<div className="l-es">
+
 # Accesibilidad
 
 El objetivo es **WCAG 2.2 nivel AA**. Cada historia de componente tiene el panel "Accessibility" (axe) para revisarla en vivo.
@@ -22,7 +24,7 @@ El objetivo es **WCAG 2.2 nivel AA**. Cada historia de componente tiene el panel
 - **Campos:** siempre con etiqueta visible. El placeholder es un ejemplo, no la etiqueta.
 - **Errores:** se dicen en texto, cerca del campo, y se conectan con `aria-describedby`.
 - **Una pantalla, un `h1`.** Las tarjetas usan `h3` dentro de secciones con `h2`.
-- **Idioma:** `<html lang="es">`.
+- **Idioma:** `<html lang>` con el idioma activo (`es` o `en`).
 
 ## Patrones de teclado
 
@@ -40,3 +42,48 @@ El objetivo es **WCAG 2.2 nivel AA**. Cada historia de componente tiene el panel
 - La pestaña actual usa `aria-current="page"`.
 - La barra de progreso anuncia "5 de 10 episodios", no un porcentaje.
 - El puntaje con emojis se anuncia como "3 de 5", no como "pochoclo pochoclo pochoclo".
+
+</div>
+
+<div className="l-en">
+
+# Accessibility
+
+The goal is **WCAG 2.2 level AA**. Every component story has the "Accessibility" panel (axe) to check it live.
+
+## What the system handles on its own
+
+- **Contrast** checked by a script in both themes: 4.5:1 for text, 3:1 for controls and focus.
+- **Visible focus** everywhere: a 3 px ring in `--color-focus`, 2 px away from the element.
+- **Touch areas** of at least 44 × 44 px.
+- **States with more than one signal:** color + icon + text, or color + bold.
+- **Reduced motion** respected from the tokens.
+- **Themes** that follow the system preference, with an option to force one.
+
+## What to watch when using the components
+
+- **Icon-only buttons** always get a `label`, which becomes their `aria-label`.
+- **Decorative images** (the bear, placeholder posters) use `alt=""`. A real poster uses the title as `alt`.
+- **Fields:** always with a visible label. The placeholder is an example, not the label.
+- **Errors:** stated in text, next to the field, and linked with `aria-describedby`.
+- **One screen, one `h1`.** Cards use `h3` inside sections with `h2`.
+- **Language:** `<html lang>` with the active language (`es` or `en`).
+
+## Keyboard patterns
+
+| Component | Keyboard |
+| --- | --- |
+| Button, chip, segment | Tab to reach, Enter or Space to activate |
+| Personal rating | Tab enters the group, arrows change the value |
+| Card | A single Tab stop (the title), Enter opens the detail |
+| Bottom navigation | Tab between tabs, Enter to go |
+| Search | Escape clears the text |
+
+## Screen readers
+
+- Chips and segments use `aria-pressed`, so they're announced as "selected".
+- The current tab uses `aria-current="page"`.
+- The progress bar announces "5 of 10 episodes", not a percentage.
+- The emoji rating is announced as "3 of 5", not "popcorn popcorn popcorn".
+
+</div>
