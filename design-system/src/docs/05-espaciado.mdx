@@ -3,13 +3,28 @@ import { SpaceScale, RadiusScale, ShadowScale } from './blocks.jsx';
 
 <Meta title="Fundamentos/Espaciado y forma" />
 
+<div className="l-es">
+
 # Espaciado y forma
 
 ## Espaciado
 
 Base de 4 px. Los saltos crecen a medida que la escala sube, para que la diferencia entre "junto" y "separado" se note.
 
+</div>
+<div className="l-en">
+
+# Spacing and shape
+
+## Spacing
+
+4 px base. Steps grow as the scale goes up, so the difference between "together" and "apart" is clear.
+
+</div>
+
 <SpaceScale />
+
+<div className="l-es">
 
 - **Dentro de un componente:** `--space-1` a `--space-3`.
 - **Entre elementos de un grupo** (título y metadatos de una tarjeta): `--space-2`.
@@ -24,12 +39,50 @@ Base de 4 px. Los saltos crecen a medida que la escala sube, para que la diferen
 
 ## Radios
 
+</div>
+<div className="l-en">
+
+- **Inside a component:** `--space-1` to `--space-3`.
+- **Between items in a group** (a card's title and metadata): `--space-2`.
+- **Between groups** (sections of a screen): `--space-5` or `--space-6`.
+- **Screen side margin:** `--space-4` (16 px).
+
+## Sizes
+
+- `--size-touch` **44 px**: minimum touch area. Chips are 36 px tall but their touch area extends to 44.
+- `--size-control` **48 px**: height of buttons, inputs and search.
+- `--size-control-lg` **52 px**: the main button of a detail sheet.
+
+## Radii
+
+</div>
+
 <RadiusScale />
+
+<div className="l-es">
 
 Redondeado como el osito. `sm` para pósters y puntajes, `md` para controles, `lg` para tarjetas, `xl` para hojas y estados vacíos, `pill` para chips, estados y el buscador.
 
 ## Elevación
 
+</div>
+<div className="l-en">
+
+Rounded like the bear. `sm` for posters and scores, `md` for controls, `lg` for cards, `xl` for sheets and empty states, `pill` for chips, statuses and search.
+
+## Elevation
+
+</div>
+
 <ShadowScale />
 
+<div className="l-es">
+
 Sombras cálidas (tinta, no negro) y pocas. En el tema oscuro casi no se ven, por eso la profundidad ahí la marcan las superficies: `surface` es más clara que `bg`.
+
+</div>
+<div className="l-en">
+
+Warm shadows (ink, not black), and few of them. In the dark theme they barely show, so depth comes from surfaces: `surface` is lighter than `bg`.
+
+</div>

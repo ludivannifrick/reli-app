@@ -1,6 +1,6 @@
 import { Button } from './button.js';
 
-export const EmptyState = ({ title, text, voice, action, art = 'reli-asomado.svg' }) =>
+export const EmptyState = ({ title, text, voice, action, art = 'reli-hiding.webp' }) =>
   `<section class="r-empty r-rings">
   <img src="${art}" alt="">
   ${voice ? `<p class="r-voice">${voice}</p>` : ''}

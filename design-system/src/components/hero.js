@@ -1,7 +1,7 @@
 import { Button } from './button.js';
 
 // Welcome block. Title takes HTML so one word can go in <em> as the accent.
-export const Hero = ({ title, text, action, art = 'reli-sentado-pochoclo.svg', rings = true, tint }) =>
+export const Hero = ({ title, text, action, art = 'reli-popcorn.webp', rings = true, tint }) =>
   `<section class="r-hero${rings ? ' r-rings' : ''}${tint ? ` r-tint--${tint}` : ''}">
   <h1>${title}</h1>
   <p class="r-hero__text">${text}</p>
