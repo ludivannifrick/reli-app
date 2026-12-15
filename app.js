@@ -100,11 +100,19 @@
   }
   // A seen show that got a new season: out already, or coming (with or without a date).
   // Entries from before seasons were saved on "seen" count every season out back then.
+  // Last season a seen show was finished at. Marking a show as seen means everything out
+  // back then; older entries kept wherever "watching" was left, so those go by the date.
+  function seenUpTo(row, m, last) {
+    var seasons = row.seasons || {};
+    if (m.season && seasons[m.season] && m.episode >= seasons[m.season]) return m.season;
+    var air = row.air || {};
+    if (air.last && air.last.date && m.updated_at && air.last.date > m.updated_at.slice(0, 10)) return last - 1;
+    return last;
+  }
   function news(row, m, last) {
     if (m.status !== 'watched' || !last) return null;
     var air = row.air || {};
-    var upTo = m.season || last;
-    if (!m.season && air.last && air.last.date && m.updated_at && air.last.date > m.updated_at.slice(0, 10)) upTo = last - 1;
+    var upTo = seenUpTo(row, m, last);
     if (last > upTo) return { out: true, season: upTo + 1 };
     if (air.next && air.next.season > upTo) return { out: false, season: air.next.season, date: air.next.date };
     return null;
@@ -324,6 +332,11 @@
   async function saveEntry(k, patch) {
     var x = view(k);
     var prev = state.mine[k];
+    // Editing a seen show (rating, comment…) moves its date, so keep how far it went.
+    if (prev && prev.status === 'watched' && x.type === 'tv' && x.last && !('season' in patch) && (!patch.status || patch.status === 'watched')) {
+      var upTo = seenUpTo(state.titles[k] || {}, prev, x.last);
+      if (upTo > 0) patch = Object.assign({ season: upTo, episode: x.seasons[upTo] }, patch);
+    }
     var row = Object.assign({
       user_id: state.me.id, media_type: x.type, tmdb_id: x.id, status: 'want'
     }, prev || {}, patch);
@@ -924,12 +937,22 @@
     try {
       state.info[ik] = await call('titles', { action: 'info', media_type: p[0], tmdb_id: +p[1], language: I.lang });
       if (state.open === k) render();
-    } catch (e) { console.error(e); }
+    } catch (e) {
+      console.error(e);
+      state.info[ik] = {};
+      if (state.open === k) render();
+    }
   }
 
   function detailView() {
     var x = view(state.open);
-    var loaded = !!(state.titles[x.k] && state.titles[x.k].updated_at);
+    // Everything shows at once: the title data and the synopsis.
+    var loaded = !!(state.titles[x.k] && state.titles[x.k].updated_at) && !!state.info[x.k + '|' + I.lang];
+    if (!loaded) {
+      return '<div class="detail" role="dialog" aria-modal="true" aria-label="' + esc(x.title) + '"><div class="detail-inner">' +
+        '<div class="hero"><button class="back" data-a="close" aria-label="' + t('back') + '">' + ICON.back + '</button></div>' +
+        '<div class="detail-loading" role="status"><span class="spinner" aria-hidden="true"></span>' + t('loading') + '</div></div></div>';
+    }
     var sent = state.recs.filter(function (r) { return r.from_user === state.me.id && keyOf(r) === x.k; }).map(function (r) { return r.to_user; });
     var friendsRates = state.friendsEntries.filter(function (e) { return keyOf(e) === x.k && e.status !== 'want'; });
     var h = '<div class="detail" role="dialog" aria-modal="true" aria-label="' + esc(x.title) + '"><div class="detail-inner">' +
@@ -939,8 +962,6 @@
       '<div class="small">' + esc([x.kindLabel, x.year].concat(x.genres).filter(Boolean).join(' · ')) + '</div>' +
       '<div class="pills" style="margin-top:4px"><div class="rating-box"><span>IMDb</span><span>' + x.imdb + '</span></div>' +
       '<div class="rating-box"><span>Rotten T.</span><span>' + x.rt + '</span></div></div></div></div>' + infoView(x);
-
-    if (!loaded) return h + '<div class="empty">' + t('loading') + '</div></div></div></div>';
 
     // Recomendar es otra acción: no cambia mi videoteca, se la manda a otros.
     // Si ya la vi, recomendarla es lo principal; si no, lo principal es guardarla.
@@ -969,21 +990,21 @@
     if (x.status === 'watching' && x.type === 'tv') {
       var atLast = x.last && x.season >= x.last;
       // Pick where I'm at straight from the seasons and episodes that are out.
-      var pick = x.last
-        ? '<div class="prog-pick"><label><span class="sr-only">' + t('seasonWord') + '</span><select data-a="pickseason">' +
+      var where = x.last
+        ? '<label><span class="sr-only">' + t('seasonWord') + '</span><select data-a="pickseason">' +
           Object.keys(x.seasons).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
             return '<option value="' + n + '"' + (n === x.season ? ' selected' : '') + '>T' + n + '</option>';
           }).join('') + '</select></label>' +
           '<label><span class="sr-only">' + t('episodeWord') + '</span><select data-a="pickep">' +
           Array.apply(null, Array(x.out || 1)).map(function (_, i) {
             return '<option value="' + (i + 1) + '"' + (i + 1 === x.ep ? ' selected' : '') + '>E' + (i + 1) + '</option>';
-          }).join('') + '</select></label>' + (x.eps ? '<span class="small">' + t('of') + ' ' + x.eps + '</span>' : '') + '</div>'
-        : '<div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div>';
-      h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div>' + pick +
-        (nextEpText(x) ? '<div class="small">' + esc(nextEpText(x)) + '</div>' : '') + '</div>' +
-        '<div class="steps"><button class="step" data-a="season" aria-label="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '" title="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '"' + (atLast ? ' disabled' : '') + '>T+</button>' +
-        '<button class="step" data-a="ep" data-v="-1" aria-label="' + t('prevEp') + '">−</button>' +
-        '<button class="step primary" data-a="ep" data-v="1" aria-label="' + t('nextEp') + '">+</button></div></div>';
+          }).join('') + '</select></label>'
+        : '<div class="prog-now">T' + x.season + ' · E' + x.ep + '</div>';
+      h += '<div class="prog"><div class="small">' + t('upTo') + (x.eps ? ' · ' + t('epsInSeason', { n: x.eps }) : '') + '</div>' +
+        '<div class="prog-row"><div class="prog-pick">' + where + '</div>' +
+        '<div class="steps"><button class="step" data-a="ep" data-v="-1" aria-label="' + t('prevEp') + '">−</button>' +
+        '<button class="step primary" data-a="ep" data-v="1" aria-label="' + t('nextEp') + '">+</button></div></div>' +
+        (nextEpText(x) ? '<div class="small">' + esc(nextEpText(x)) + '</div>' : '') + '</div>';
     }
     if (x.news) {
       h += '<div class="prog"><div class="prog-now">' + esc(newsText(x.news)) + '</div>' +
@@ -1092,6 +1113,7 @@
 
   // ---------- eventos ----------
   async function openTitle(k, recId) {
+    if (!state.open) { try { history.pushState({ reli: 'detail' }, ''); } catch (e) { /* noop */ } }
     state.open = k; state.recOpen = false; render();
     loadInfo(k);
     if (recId) {
@@ -1144,7 +1166,7 @@
       case 'logout': sb.auth.signOut(); return;
       case 'clearq': state.q = ''; state.results = null; break;
       case 'open': openTitle(k, el.dataset.rec); return;
-      case 'close': state.open = null; break;
+      case 'close': closeDetail(); return;
       case 'friend': state.friend = v || null; break;
       case 'invite': state.showInvite = !state.showInvite; break;
       case 'addtoggle': ev.preventDefault(); state.addOpen = !state.addOpen; break;
@@ -1220,10 +1242,6 @@
         if (ep < 1 && x.seasons[season - 1]) { season -= 1; ep = x.seasons[season]; }
         if (x.out && season === x.season) ep = Math.min(ep, x.out);
         saveEntry(k, { season: season, episode: Math.max(1, ep) }); return;
-      case 'season':
-        x = view(k);
-        if (x.last && x.season >= x.last) return;
-        saveEntry(k, { season: x.season + 1, episode: 1 }); return;
       case 'resume':
         x = view(k);
         if (x.news && x.news.out) saveEntry(k, { status: 'watching', season: x.news.season, episode: 1 });
@@ -1333,7 +1351,41 @@
   });
 
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && state.open) { state.open = null; render(); }
+    if (ev.key === 'Escape' && state.open) closeDetail();
+  });
+
+  // Back closes the detail: the phone's back button, the browser's swipe back, or ours.
+  function closeDetail() {
+    if (!state.open) return;
+    if (history.state && history.state.reli === 'detail') { history.back(); return; }
+    state.open = null; render();
+  }
+  window.addEventListener('popstate', function () {
+    if (state.open) { state.open = null; render(); }
+  });
+  // Swipe right from the left edge to go back, like a native app (installed apps have no browser swipe).
+  var swipe = null;
+  root.addEventListener('touchstart', function (ev) {
+    var panel = ev.target.closest && ev.target.closest('.detail');
+    var tch = ev.touches[0];
+    swipe = panel && tch.clientX < 32 ? { panel: panel, x: tch.clientX, y: tch.clientY, dx: 0, on: false } : null;
+  }, { passive: true });
+  root.addEventListener('touchmove', function (ev) {
+    if (!swipe) return;
+    var tch = ev.touches[0], dx = tch.clientX - swipe.x, dy = tch.clientY - swipe.y;
+    if (!swipe.on && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+    swipe.on = dx > 8; swipe.dx = Math.max(0, dx);
+    if (swipe.on) { swipe.panel.style.transition = 'none'; swipe.panel.style.transform = 'translateX(' + swipe.dx + 'px)'; }
+  }, { passive: true });
+  root.addEventListener('touchend', function () {
+    if (!swipe) return;
+    var s2 = swipe; swipe = null;
+    if (!s2.on) return;
+    s2.panel.style.transition = 'transform 180ms ease-out';
+    if (s2.dx > window.innerWidth * 0.3) {
+      s2.panel.style.transform = 'translateX(100%)';
+      setTimeout(closeDetail, 170);
+    } else s2.panel.style.transform = '';
   });
 
   // ---------- arranque ----------
