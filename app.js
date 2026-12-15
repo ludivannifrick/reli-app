@@ -54,11 +54,42 @@
     if (d < 30) return t('agoD', { n: d });
     return new Date(iso).toLocaleDateString(I.locale(), { day: 'numeric', month: 'short' });
   }
+  // The snackbar lives outside the re-rendered app, so a render while it shows
+  // doesn't restart its slide-in.
   function toast(msg, kind) {
-    state.toast = msg; state.toastKind = kind || ''; render();
+    var el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast'; el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    state.toast = msg;
+    el.className = 'toast' + (kind === 'badge' ? ' toast-badge' : '');
+    el.innerHTML = (kind === 'badge' ? BADGE_ICON.award : '') + '<span>' + esc(msg) + '</span>';
+    void el.offsetWidth; // restart the slide-in when one toast replaces another
+    el.classList.add('show');
     clearTimeout(toast.t);
-    toast.t = setTimeout(function () { state.toast = ''; render(); }, 3500);
+    toast.t = setTimeout(function () { state.toast = ''; el.classList.remove('show'); }, 3500);
   }
+
+  // Sending a recommendation: Reli fires a paper plane from the phone to the friend.
+  function sentFx(f, title) {
+    var old = document.getElementById('sent-fx');
+    if (old) old.remove();
+    var el = document.createElement('div');
+    el.id = 'sent-fx'; el.className = 'sent-fx'; el.setAttribute('role', 'status');
+    el.innerHTML = '<div class="sent-stage">' +
+        '<img class="sent-reli" src="' + ART + 'reli-phone.webp" alt="">' +
+        '<svg class="sent-trail" viewBox="0 0 300 150" aria-hidden="true"><defs><mask id="sent-mask"><path d="' + SENT_PATH + '" pathLength="100"/></mask></defs>' +
+          '<path d="' + SENT_PATH + '" mask="url(#sent-mask)"/></svg>' +
+        '<span class="sent-plane" style="offset-path: path(\'' + SENT_PATH + '\')">' + BADGE_ICON.send + '</span>' +
+        '<span class="sent-friend"><span>' + esc(f.emoji) + '</span><i></i></span>' +
+      '</div>' +
+      '<div class="sent-text">' + t('sentFx', { name: '<b>' + esc(f.name) + '</b>', title: '<b class="accent">' + esc(title) + '</b>' }) + '</div>';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 2900);
+  }
+  var SENT_PATH = 'M74 86 C 110 -4, 196 -8, 226 62';
   function fail(err) {
     console.error(err);
     toast(typeof err === 'string' ? err : t('errGeneric'));
@@ -512,7 +543,7 @@
     var msg = g.badge
       ? t('toastBadge', { name: t('badge_' + g.badge.id), n: g.badge.level })
       : t('toastStamp', { name: flag(g.stamp.country) + ' ' + I.country(g.stamp.country) });
-    // Let a toast that is already showing ("Sent to…") be read first.
+    // Let a toast that is already showing be read first.
     setTimeout(function () { toast(msg, 'badge'); }, state.toast ? 1600 : 0);
   }
 
@@ -1077,8 +1108,6 @@
     }
     if (state.a2hs) html += a2hsView();
     if (state.done) html += '<div class="done" role="status"><div class="done-check">' + ICON.check + '</div><div class="done-text">' + t('doneSeen', { title: esc(state.done) }) + '</div></div>';
-    if (state.toast) html += '<div class="toast' + (state.toastKind === 'badge' ? ' toast-badge' : '') + '" role="status">' +
-      (state.toastKind === 'badge' ? BADGE_ICON.award : '') + '<span>' + esc(state.toast) + '</span></div>';
     root.innerHTML = html;
     document.body.style.overflow = state.open ? 'hidden' : '';
     if (keep) {
@@ -1256,8 +1285,9 @@
       .select().single();
     if (r.error) return fail(r.error.code === '23505' ? t('alreadySent') : r.error);
     state.recs.unshift(r.data);
-    toast(t('toastSent', { name: friend(to).name }));
-    checkBadges();
+    render();
+    sentFx(friend(to), x.title);
+    setTimeout(checkBadges, 2600);
   }
 
   root.addEventListener('input', function (ev) {
