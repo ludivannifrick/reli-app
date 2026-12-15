@@ -968,7 +968,18 @@
 
     if (x.status === 'watching' && x.type === 'tv') {
       var atLast = x.last && x.season >= x.last;
-      h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div><div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div>' +
+      // Pick where I'm at straight from the seasons and episodes that are out.
+      var pick = x.last
+        ? '<div class="prog-pick"><label><span class="sr-only">' + t('seasonWord') + '</span><select data-a="pickseason">' +
+          Object.keys(x.seasons).map(Number).sort(function (a, b) { return a - b; }).map(function (n) {
+            return '<option value="' + n + '"' + (n === x.season ? ' selected' : '') + '>T' + n + '</option>';
+          }).join('') + '</select></label>' +
+          '<label><span class="sr-only">' + t('episodeWord') + '</span><select data-a="pickep">' +
+          Array.apply(null, Array(x.out || 1)).map(function (_, i) {
+            return '<option value="' + (i + 1) + '"' + (i + 1 === x.ep ? ' selected' : '') + '>E' + (i + 1) + '</option>';
+          }).join('') + '</select></label>' + (x.eps ? '<span class="small">' + t('of') + ' ' + x.eps + '</span>' : '') + '</div>'
+        : '<div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div>';
+      h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div>' + pick +
         (nextEpText(x) ? '<div class="small">' + esc(nextEpText(x)) + '</div>' : '') + '</div>' +
         '<div class="steps"><button class="step" data-a="season" aria-label="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '" title="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '"' + (atLast ? ' disabled' : '') + '>T+</button>' +
         '<button class="step" data-a="ep" data-v="-1" aria-label="' + t('prevEp') + '">−</button>' +
@@ -1258,6 +1269,8 @@
     var t = ev.target, a = t.dataset.a;
     if (a === 'platform') saveEntry(state.open, { watched_on: t.value || null });
     else if (a === 'country') saveEntry(state.open, { watched_country: t.value });
+    else if (a === 'pickseason') saveEntry(state.open, { season: +t.value, episode: 1 });
+    else if (a === 'pickep') saveEntry(state.open, { season: view(state.open).season, episode: +t.value });
     else if (a === 'comment') saveEntry(state.open, { comment: t.value.trim() || null });
     else if (a === 'private') saveEntry(state.open, { is_private: t.checked });
     else if (a === 'mycountry') { saveProfile({ country: t.value }); render(); }
