@@ -177,9 +177,13 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .status-row { display: flex; gap: 6px; }
 .status-row button { flex: 1; min-height: 44px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); background: transparent; }
 .status-row button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.prog { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--color-tint-butter); }
-.prog-pick { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-.prog-pick select { min-height: 40px; padding: 0 34px 0 12px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); color: var(--text); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); background-position: right 10px center; }
+.prog { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--radius-lg); background: var(--color-tint-butter); }
+.prog-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.prog-pick { display: flex; align-items: center; gap: 8px; }
+.prog-pick select { height: 44px; min-height: 0; padding: 0 34px 0 12px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); color: var(--text); font-size: var(--font-size-body); font-weight: var(--font-weight-bold); background-position: right 10px center; }
+.detail-loading { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 64px 16px; color: var(--muted); }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line-2); border-top-color: var(--accent); animation: spin 800ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .prog-now { font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); }
 .steps { display: flex; gap: 8px; }
 .step { width: 44px; height: 44px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: var(--surface); font-size: 18px; font-weight: var(--font-weight-bold); }
