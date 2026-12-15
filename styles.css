@@ -181,6 +181,7 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .prog-now { font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); }
 .steps { display: flex; gap: 8px; }
 .step { width: 44px; height: 44px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: var(--surface); font-size: 18px; font-weight: var(--font-weight-bold); }
+.step:disabled { opacity: .4; }
 .step.primary { border: none; background: var(--accent); color: var(--on-accent); }
 .rate { display: flex; gap: 4px; }
 .rate button { width: 48px; height: 48px; border-radius: var(--radius-md); border: none; background: var(--surface); font-size: 24px; padding: 0; opacity: 0.3; }
@@ -332,9 +333,15 @@ select {
 .achv.locked .achv-icon { color: var(--muted); background: var(--sunken); box-shadow: 0 0 0 4px color-mix(in srgb, var(--muted) 14%, transparent); }
 .stamps { display: flex; flex-wrap: wrap; gap: 8px; }
 .stamp { padding: 6px 12px; border-radius: var(--radius-pill); background: var(--color-tint-butter); color: var(--text); font-weight: var(--font-weight-bold); }
+.done { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: color-mix(in srgb, var(--bg) 70%, transparent); pointer-events: none; }
+.done-check { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent); }
+.done-text { font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); text-align: center; padding: 0 24px; }
 .toast-badge { display: flex; align-items: center; gap: 10px; }
 .toast-badge svg { flex: none; color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .toast-badge svg { animation: badge-pop var(--motion-duration-slow) var(--motion-easing-enter); }
+  .done-check { animation: badge-pop var(--motion-duration-slow) var(--motion-easing-enter); }
+  .done-check path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: draw-check 420ms 180ms var(--motion-easing-enter) forwards; }
+  @keyframes draw-check { to { stroke-dashoffset: 0; } }
   @keyframes badge-pop { from { transform: scale(0.4) rotate(-20deg); } to { transform: none; } }
 }

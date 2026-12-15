@@ -70,7 +70,13 @@
     var m = state.mine[k] || {};
     var parts = k.split(':');
     var seasons = row.seasons || {};
-    var season = m.season || 1;
+    var last = lastSeason(seasons);
+    // Never past what the show really has (older entries could go beyond it).
+    var season = Math.min(m.season || 1, last || Infinity);
+    var eps = seasons[season] || null;
+    // Episodes already out in this season: TMDB counts the announced ones too.
+    var next = row.air && row.air.next;
+    var out = eps && next && next.season === season && next.episode > 1 ? Math.min(eps, next.episode - 1) : eps;
     return {
       k: k, type: parts[0], id: +parts[1],
       title: row['title_' + I.lang] || row.original_title || row.title_es || '…',
@@ -81,13 +87,50 @@
       imdb: row.imdb_rating != null ? Number(row.imdb_rating).toFixed(1) : '—',
       rt: row.rt_score != null ? row.rt_score + '%' : '—',
       providers: ((row.providers || {})[state.me.country] || {}),
-      seasons: seasons,
+      seasons: seasons, last: last, news: parts[0] === 'tv' ? news(row, m, last) : null,
+      nextEp: m.status === 'watching' && row.air && row.air.next && row.air.next.season >= season ? row.air.next : null,
       status: m.status || null, rating: m.rating || 0, verdict: m.verdict || null, tag: m.tag || null,
-      season: season, ep: m.episode || 1, eps: seasons[season] || null,
+      season: season, ep: Math.min(m.episode || 1, out || Infinity), eps: eps, out: out,
       platform: m.watched_on || '', country: m.watched_country || '',
       comment: m.comment || '', isPrivate: !!m.is_private, updated: m.updated_at, watchedWith: m.watched_with || []
     };
   }
+  function lastSeason(seasons) {
+    return Object.keys(seasons).reduce(function (a, n) { return Math.max(a, +n || 0); }, 0);
+  }
+  // A seen show that got a new season: out already, or coming (with or without a date).
+  // Entries from before seasons were saved on "seen" count every season out back then.
+  function news(row, m, last) {
+    if (m.status !== 'watched' || !last) return null;
+    var air = row.air || {};
+    var upTo = m.season || last;
+    if (!m.season && air.last && air.last.date && m.updated_at && air.last.date > m.updated_at.slice(0, 10)) upTo = last - 1;
+    if (last > upTo) return { out: true, season: upTo + 1 };
+    if (air.next && air.next.season > upTo) return { out: false, season: air.next.season, date: air.next.date };
+    return null;
+  }
+  function airDate(day) {
+    var d = new Date(day + 'T12:00:00');
+    var opts = { day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== new Date().getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString(I.locale(), opts);
+  }
+  function newsText(n) {
+    if (n.out) return t('seasonOut', { n: n.season });
+    return n.date ? t('seasonOn', { n: n.season, date: airDate(n.date) }) : t('seasonConfirmed', { n: n.season });
+  }
+  function nextEpText(x) {
+    return x.nextEp && x.nextEp.date ? t('nextEpOn', { s: x.nextEp.season, e: x.nextEp.episode, date: airDate(x.nextEp.date) }) : '';
+  }
+
+  // Last episode out seen: the show moves to "seen" with a check.
+  function finished(k, x) {
+    saveEntry(k, { status: 'watched', season: x.season, episode: x.ep, watched_country: x.country || state.me.country });
+    state.done = x.title; render();
+    clearTimeout(finished.t);
+    finished.t = setTimeout(function () { state.done = null; render(); }, 1800);
+  }
+
   function streaming(x) { return x.providers.flatrate || x.providers.free || x.providers.ads || []; }
   // "¿Te gustó?" and one tag per title. Tags depend on the answer; labels are in i18n.js (tag_<key>).
   var TAGS = {
@@ -192,6 +235,7 @@
 
   // Lucide icons (lucide.dev, ISC license).
   var ICON = {
+    check: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A3B0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
     lib: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.296 3.464 3.02 3.956"/><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="m6.18 5.276 3.1 3.899"/></svg>',
@@ -492,6 +536,29 @@
     if (missing.length) { checkBadges(); if (state.showProfile) render(); }
   }
 
+  // Shows I follow: fetch again the ones whose season data is old or whose next episode
+  // already came out, a few per visit, so new seasons show up without opening each one.
+  var showsTried = false;
+  async function refreshShows() {
+    if (showsTried) return;
+    showsTried = true;
+    var today = new Date().toISOString().slice(0, 10), week = Date.now() - 7 * 86400e3;
+    var stale = Object.keys(state.mine).filter(function (k) {
+      var row = state.titles[k], m = state.mine[k];
+      if (!row || row.media_type !== 'tv' || (m.status !== 'watched' && m.status !== 'watching')) return false;
+      var next = row.air && row.air.next;
+      return !row.air || new Date(row.updated_at).getTime() < week || (next && next.date && next.date <= today);
+    }).slice(0, 20);
+    for (var i = 0; i < stale.length; i++) {
+      var p = stale[i].split(':');
+      try {
+        var d = await call('titles', { action: 'get', media_type: p[0], tmdb_id: +p[1] });
+        state.titles[stale[i]] = d.title;
+      } catch (e) { return; }
+    }
+    if (stale.length) render();
+  }
+
   function achievementsView() {
     var r = myBadges();
     var h = '<section class="achievements" aria-labelledby="ach-title"><h2 id="ach-title">' + t('achievements') + '</h2><ul class="achvs">';
@@ -573,6 +640,7 @@
   }
 
   function badgeFor(x) {
+    if (x.news) return [newsText(x.news), true];
     if (x.status === 'watched') return [t('badgeWatched') + (x.verdict ? ' · ' + VERDICT_ICON[x.verdict] : x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
     if (x.status === 'watching') return [t('badgeWatching') + (x.type === 'tv' ? ' · T' + x.season + '·E' + x.ep : ''), true];
     if (x.status === 'want') return [t('badgeWant'), false];
@@ -641,6 +709,10 @@
     // Filtering by what I thought works as a ranking: best scored first.
     if (state.verdict) seen.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
     var want = f.filter(function (x) { return x.status === 'want'; });
+    // New seasons of shows I finished: out first, then the closest premiere.
+    var back = f.filter(function (x) { return x.news; }).sort(function (a, b) {
+      return (b.news.out - a.news.out) || ((a.news.date || '9') < (b.news.date || '9') ? -1 : 1);
+    });
     var nSeen = items.filter(function (x) { return x.status === 'watched'; }).length;
     var nW = items.filter(function (x) { return x.status === 'watching'; }).length;
     var nWant = items.filter(function (x) { return x.status === 'want'; }).length;
@@ -654,8 +726,16 @@
         return '<div class="watch-card"><button data-a="open" data-id="' + x.k + '" aria-label="' + t('open', { title: esc(x.title) }) + '" class="bare">' + poster(x, 'poster-sm') + '</button>' +
           '<div class="body"><div class="row-title">' + esc(x.title) + '</div>' +
           '<div class="small">' + prog + (whereText(x) ? ' · ' + t('on') + ' ' + esc(whereText(x)) : '') + '</div>' +
-          (x.eps ? '<div class="bar"><div style="width:' + pct + '%"></div></div>' : '') + '</div>' +
+          (x.eps ? '<div class="bar"><div style="width:' + pct + '%"></div></div>' : '') +
+          (nextEpText(x) ? '<div class="small">' + esc(nextEpText(x)) + '</div>' : '') + '</div>' +
           (x.type === 'tv' ? '<button class="ghost-btn" data-a="ep" data-id="' + x.k + '" data-v="1">' + t('plusEp') + '</button>' : '') + '</div>';
+      }).join('') + '</div>';
+    }
+    if (back.length) {
+      h += '<div class="section"><div class="label">' + t('newSeasons') + '</div>' + back.map(function (x) {
+        return '<div class="watch-card"><button data-a="open" data-id="' + x.k + '" aria-label="' + t('open', { title: esc(x.title) }) + '" class="bare">' + poster(x, 'poster-sm') + '</button>' +
+          '<div class="body"><div class="row-title">' + esc(x.title) + '</div><div class="badge on">' + esc(newsText(x.news)) + '</div></div>' +
+          (x.news.out ? '<button class="ghost-btn" data-a="resume" data-id="' + x.k + '">' + t('startShort', { n: x.news.season }) + '</button>' : '') + '</div>';
       }).join('') + '</div>';
     }
     if (want.length) {
@@ -887,10 +967,16 @@
     if (!saved) h += recBlock;
 
     if (x.status === 'watching' && x.type === 'tv') {
-      h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div><div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div></div>' +
-        '<div class="steps"><button class="step" data-a="season" aria-label="' + t('nextSeason') + '" title="' + t('nextSeason') + '">T+</button>' +
+      var atLast = x.last && x.season >= x.last;
+      h += '<div class="prog"><div><div class="small">' + t('upTo') + '</div><div class="prog-now">T' + x.season + ' · E' + x.ep + (x.eps ? ' ' + t('of') + ' ' + x.eps : '') + '</div>' +
+        (nextEpText(x) ? '<div class="small">' + esc(nextEpText(x)) + '</div>' : '') + '</div>' +
+        '<div class="steps"><button class="step" data-a="season" aria-label="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '" title="' + t(atLast ? 'noMoreSeasons' : 'nextSeason') + '"' + (atLast ? ' disabled' : '') + '>T+</button>' +
         '<button class="step" data-a="ep" data-v="-1" aria-label="' + t('prevEp') + '">−</button>' +
         '<button class="step primary" data-a="ep" data-v="1" aria-label="' + t('nextEp') + '">+</button></div></div>';
+    }
+    if (x.news) {
+      h += '<div class="prog"><div class="prog-now">' + esc(newsText(x.news)) + '</div>' +
+        (x.news.out ? '<button class="ghost-btn" data-a="resume">' + t('startSeason', { n: x.news.season }) + '</button>' : '') + '</div>';
     }
 
     if (x.status === 'watched' || x.status === 'watching') {
@@ -979,6 +1065,7 @@
       html = '<div class="shell">' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
     }
     if (state.a2hs) html += a2hsView();
+    if (state.done) html += '<div class="done" role="status"><div class="done-check">' + ICON.check + '</div><div class="done-text">' + t('doneSeen', { title: esc(state.done) }) + '</div></div>';
     if (state.toast) html += '<div class="toast' + (state.toastKind === 'badge' ? ' toast-badge' : '') + '" role="status">' +
       (state.toastKind === 'badge' ? BADGE_ICON.award : '') + '<span>' + esc(state.toast) + '</span></div>';
     root.innerHTML = html;
@@ -1094,6 +1181,8 @@
         var patch = { status: v };
         if ((v === 'watched' || v === 'watching') && !x.country) patch.watched_country = state.me.country;
         if (v === 'watching' && x.type === 'tv' && !state.mine[k]) { patch.season = 1; patch.episode = 1; }
+        // Remember how far the show went, so a later season shows up as new.
+        if (v === 'watched' && x.type === 'tv' && x.last) { patch.season = x.last; patch.episode = x.seasons[x.last]; }
         saveEntry(k, patch); return;
       case 'want':
         x = view(k);
@@ -1110,13 +1199,24 @@
       case 'tagf': state.tag = v || null; break;
       case 'ep':
         x = view(k);
+        // Past the last episode out: finished, or up to date if more are coming this season.
+        if (+v > 0 && x.out && x.ep >= x.out && x.season >= x.last) {
+          if (x.nextEp && x.nextEp.season === x.season) { toast(nextEpText(x) ? t('upToDate') + ' ' + nextEpText(x) + '.' : t('upToDate')); return; }
+          finished(k, x); return;
+        }
         var ep = x.ep + (+v), season = x.season;
         if (x.eps && ep > x.eps && x.seasons[season + 1]) { season += 1; ep = 1; }
-        if (x.eps) ep = Math.min(ep, x.eps);
+        if (ep < 1 && x.seasons[season - 1]) { season -= 1; ep = x.seasons[season]; }
+        if (x.out && season === x.season) ep = Math.min(ep, x.out);
         saveEntry(k, { season: season, episode: Math.max(1, ep) }); return;
       case 'season':
         x = view(k);
+        if (x.last && x.season >= x.last) return;
         saveEntry(k, { season: x.season + 1, episode: 1 }); return;
+      case 'resume':
+        x = view(k);
+        if (x.news && x.news.out) saveEntry(k, { status: 'watching', season: x.news.season, episode: 1 });
+        return;
       case 'rec': state.recOpen = !state.recOpen; break;
       case 'with': watchedWith(k, v); return;
       case 'send': sendRec(k, v); return;
@@ -1248,7 +1348,7 @@
         state.onboarding = !state.me.username;
         render();
         checkBadges();
-        backfillOrigins();
+        backfillOrigins().then(refreshShows);
       }).catch(function (e) {
         fail(t('errLoadMine') + (e && e.message ? ' ' + e.message : ''));
       });

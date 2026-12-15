@@ -14,13 +14,13 @@
     { id: 'countries', icon: 'stamp', levels: [3, 5, 10, 20, 35], count: function (s) { return s.countries; } }
   ];
 
-  // Episodes seen in a series: every episode when it is marked as seen, otherwise
-  // the full seasons before the current one plus the episodes before the current one.
+  // Episodes seen in a series: every season up to the one it was finished at when it is
+  // marked as seen, otherwise the full seasons before the current one plus the episodes before it.
   function episodesSeen(entry, seasons) {
     seasons = seasons || {};
     var all = 0, before = 0;
     Object.keys(seasons).forEach(function (n) {
-      all += seasons[n] || 0;
+      if (!entry.season || +n <= entry.season) all += seasons[n] || 0;
       if (+n < (entry.season || 1)) before += seasons[n] || 0;
     });
     if (entry.status === 'watched') return all;

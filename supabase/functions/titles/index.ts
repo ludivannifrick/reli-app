@@ -3,6 +3,7 @@
 // POST { "action": "search", "query": "severance", "language": "de" } -> { results: [...] }
 //   TMDB matches titles in any language; results come back in the one asked for (es, en or de).
 // POST { "action": "get", "media_type": "tv", "tmdb_id": 95396 } -> { title }
+//   Shows carry the seasons already out and `air`: when the latest came out and what comes next.
 // POST { "action": "suggest", "seeds": [{ "media_type": "tv", "tmdb_id": 95396 }], "language": "es" }
 //   -> { results: [...] } from TMDB recommendations for titles the user liked, most shared first.
 // POST { "action": "info", "media_type": "movie", "tmdb_id": 603, "language": "en" }
@@ -22,7 +23,7 @@ const FRESH_DAYS = 7;
 // while es-MX is the regional Latin American release name.
 const LOCALES: Record<string, string> = { es: "es-MX", en: "en-US", de: "de-DE" };
 // Cached titles older than this are fetched again (bumped when the stored fields change).
-const CACHE_SINCE = "2026-12-14T00:00:00Z";
+const CACHE_SINCE = "2026-12-15T00:00:00Z";
 
 function reply(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -91,6 +92,26 @@ function slimProviders(results: Record<string, Record<string, unknown>> = {}) {
   return out;
 }
 
+// When the latest season came out, and what comes next: the next episode with its date,
+// or a new season announced without a date yet.
+// {"last": {"season": 5, "date": "2025-12-18"}, "next": {"season": 6, "episode": 1, "date": "2026-12-24"}}
+type Season = { season_number: number; episode_count: number; air_date: string | null };
+function airing(
+  d: { status?: string; next_episode_to_air?: { season_number: number; episode_number: number; air_date: string | null } },
+  listed: Season[],
+  aired: Season[],
+) {
+  const latest = aired[aired.length - 1];
+  const last = latest ? { season: latest.season_number, date: latest.air_date } : null;
+  if (d.status === "Ended" || d.status === "Canceled") return { last, next: null };
+  const ep = d.next_episode_to_air;
+  if (ep && ep.season_number > 0) {
+    return { last, next: { season: ep.season_number, episode: ep.episode_number, date: ep.air_date || null } };
+  }
+  const coming = listed.find((s) => s.season_number > (last?.season ?? 0));
+  return { last, next: coming ? { season: coming.season_number, episode: 1, date: coming.air_date || null } : null };
+}
+
 async function fetchTitle(type: "tv" | "movie", id: number) {
   const d = await tmdb(`/${type}/${id}`, {
     language: "es-MX",
@@ -111,12 +132,12 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
     return tr?.data?.title || tr?.data?.name || null;
   };
   const imdbId = d.imdb_id ?? d.external_ids?.imdb_id ?? null;
+  // Only seasons that already started: TMDB also lists announced ones with no episodes out.
+  const today = new Date().toISOString().slice(0, 10);
+  const listed: Season[] = type === "tv" ? (d.seasons ?? []).filter((s: Season) => s.season_number > 0) : [];
+  const aired = listed.filter((s) => s.episode_count > 0 && s.air_date && s.air_date <= today);
   const seasons = type === "tv"
-    ? Object.fromEntries(
-      (d.seasons ?? [])
-        .filter((s: { season_number: number }) => s.season_number > 0)
-        .map((s: { season_number: number; episode_count: number }) => [s.season_number, s.episode_count]),
-    )
+    ? Object.fromEntries(aired.map((s) => [s.season_number, s.episode_count]))
     : null;
   return {
     media_type: type,
@@ -133,6 +154,7 @@ async function fetchTitle(type: "tv" | "movie", id: number) {
       ? d.origin_country
       : (d.production_countries ?? []).map((c: { iso_3166_1: string }) => c.iso_3166_1),
     seasons,
+    air: type === "tv" ? airing(d, listed, aired) : null,
     imdb_id: imdbId,
     providers: slimProviders(d["watch/providers"]?.results),
     providers_fetched_at: new Date().toISOString(),
@@ -230,7 +252,10 @@ Deno.serve(async (req) => {
       // Titles cached before OMDB_KEY was set have no scores yet: fetch them again.
       const missingScores = Boolean(Deno.env.get("OMDB_KEY")) && !cached?.ratings_fetched_at;
       const outdated = cached && (new Date(cached.updated_at).getTime() < Date.parse(CACHE_SINCE) || cached.origin_country == null);
-      if (cached && age < FRESH_DAYS * 86400e3 && !missingScores && !outdated) return reply({ title: cached });
+      // A show whose next episode or season already came out is fetched again right away.
+      const next = cached?.air?.next;
+      const aired = next?.date && next.date <= new Date().toISOString().slice(0, 10);
+      if (cached && age < FRESH_DAYS * 86400e3 && !missingScores && !outdated && !aired) return reply({ title: cached });
 
       const fresh = await fetchTitle(type, id);
       const { data, error } = await admin.from("titles").upsert(fresh).select().single();
