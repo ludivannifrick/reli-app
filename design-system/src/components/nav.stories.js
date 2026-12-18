@@ -1,7 +1,7 @@
 import { BottomNav } from './nav.js';
 
 export default {
-  title: 'Componentes/Navegación inferior',
+  title: 'Components/Bottom navigation',
   tags: ['autodocs'],
   render: (args) => `<div style="max-width:420px">${BottomNav(args)}</div>`,
   argTypes: { current: { control: 'inline-radio', options: ['library', 'foryou', 'friends'] } },
@@ -25,6 +25,6 @@ export default {
   },
 };
 
-export const MiVideoteca = { name: 'Mi videoteca' };
-export const ParaVos = { name: 'Para vos', args: { current: 'foryou' } };
-export const Amigos = { args: { current: 'friends' } };
+export const MyLibrary = {};
+export const ForYou = { args: { current: 'foryou' } };
+export const Friends = { args: { current: 'friends' } };

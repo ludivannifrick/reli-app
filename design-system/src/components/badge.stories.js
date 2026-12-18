@@ -1,7 +1,7 @@
 import { StatusBadge, Scores } from './badge.js';
 
 export default {
-  title: 'Componentes/Estado y puntajes',
+  title: 'Components/Status and scores',
   tags: ['autodocs'],
   render: StatusBadge,
   argTypes: { status: { control: 'inline-radio', options: ['want', 'watching', 'watched'] } },
@@ -32,9 +32,9 @@ export default {
   },
 };
 
-export const Estado = {};
-export const Todos = {
+export const Status = {};
+export const All = {
   name: 'Todos los estados',
   render: () => `<div style="display:flex;gap:8px;flex-wrap:wrap">${['want', 'watching', 'watched'].map((s) => StatusBadge({ status: s })).join('')}</div>`,
 };
-export const Puntajes = { render: Scores, args: { imdb: '8,7', rt: '97%' }, parameters: { en: { imdb: '8.7' } }, argTypes: { status: { table: { disable: true } } } };
+export const ScoreList = { name: 'Scores', render: Scores, args: { imdb: '8,7', rt: '97%' }, parameters: { en: { imdb: '8.7' } }, argTypes: { status: { table: { disable: true } } } };

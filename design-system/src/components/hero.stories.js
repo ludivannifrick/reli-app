@@ -1,7 +1,7 @@
 import { Hero } from './hero.js';
 
 export default {
-  title: 'Componentes/Bienvenida',
+  title: 'Components/Welcome',
   tags: ['autodocs'],
   render: (args) => `<div style="max-width:420px">${Hero(args)}</div>`,
   argTypes: { tint: { control: 'inline-radio', options: [undefined, 'butter', 'red', 'green'] } },
@@ -38,9 +38,9 @@ export default {
   },
 };
 
-export const ConAros = { name: 'Con aros' };
-export const TinteManteca = { name: 'Tinte manteca', args: { tint: 'butter' } };
-export const TinteRojo = { name: 'Tinte rojo', args: { tint: 'red', title: 'Tu <em>videoteca</em>', action: '' }, parameters: { en: { title: 'Your <em>library</em>' } } };
-export const TinteVerde = { name: 'Tinte verde', args: { tint: 'green', rings: false, title: '¡Ya la <em>viste</em>!', text: 'La sumamos a tu videoteca. ¿Se la recomendás a alguien?', action: '' },
+export const WithRings = {};
+export const ButterTint = { args: { tint: 'butter' } };
+export const RedTint = { args: { tint: 'red', title: 'Tu <em>videoteca</em>', action: '' }, parameters: { en: { title: 'Your <em>library</em>' } } };
+export const GreenTint = { args: { tint: 'green', rings: false, title: '¡Ya la <em>viste</em>!', text: 'La sumamos a tu videoteca. ¿Se la recomendás a alguien?', action: '' },
   parameters: { en: { title: 'You <em>watched</em> it!', text: 'We added it to your library. Want to recommend it to someone?' } },
 };

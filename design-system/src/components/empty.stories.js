@@ -1,7 +1,7 @@
 import { EmptyState } from './empty.js';
 
 export default {
-  title: 'Componentes/Estado vacío',
+  title: 'Components/Empty state',
   tags: ['autodocs'],
   render: (args) => `<div style="max-width:420px">${EmptyState(args)}</div>`,
   args: {
@@ -29,8 +29,8 @@ export default {
   },
 };
 
-export const Videoteca = {};
-export const Amigos = {
+export const Library = {};
+export const Friends = {
   args: { voice: '¿Y tus amigos?', title: 'Todavía no tenés amigos en Reli', text: 'Tenés 3 invitaciones. Mandale una a alguien con quien compartas series.', action: '', art: 'reli-icon.webp' },
   parameters: { en: { voice: 'What about your friends?', title: 'No friends on Reli yet', text: 'You have 3 invites. Send one to someone you share shows with.', action: '' } },
 };

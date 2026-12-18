@@ -43,8 +43,11 @@ export const languages = [
 ];
 
 export const locale = () => {
-  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'es';
-  return strings[lang.slice(0, 2)] ? lang.slice(0, 2) : 'es';
+  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'en';
+  return strings[lang.slice(0, 2)] ? lang.slice(0, 2) : 'en';
 };
 
-export const t = (key) => strings[locale()][key] ?? strings.es[key] ?? key;
+export const t = (key) => strings[locale()][key] ?? strings.en[key] ?? key;
+
+// Demo text in docs and stories: picks the Spanish or English version for the active language.
+export const tr = (es, en) => (locale() === 'es' ? es : en);

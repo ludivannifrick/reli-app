@@ -1,7 +1,7 @@
 import { Chip, ChipGroup } from './chip.js';
 
 export default {
-  title: 'Componentes/Chip',
+  title: 'Components/Chip',
   tags: ['autodocs'],
   render: Chip,
   args: { label: 'Netflix', selected: false },
@@ -27,9 +27,9 @@ export default {
   },
 };
 
-export const Apagado = {};
-export const Seleccionado = { args: { selected: true } };
-export const Grupo = {
+export const Off = {};
+export const Selected = { args: { selected: true } };
+export const Group = {
   render: () =>
     ChipGroup({ label: document.documentElement.lang === 'en' ? 'Platforms' : 'Plataformas', options: ['Netflix', 'Max', 'Disney+', 'Prime Video', 'Apple TV+', 'Mubi'], selected: ['Netflix', 'Mubi'] }),
 };

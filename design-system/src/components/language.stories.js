@@ -1,7 +1,7 @@
 import { LanguageSwitch } from './language.js';
 
 export default {
-  title: 'Componentes/Selector de idioma',
+  title: 'Components/Language switch',
   tags: ['autodocs'],
   render: LanguageSwitch,
   argTypes: { value: { control: 'inline-radio', options: ['es', 'en'] } },
@@ -28,5 +28,5 @@ export default {
   },
 };
 
-export const Espanol = { name: 'Español' };
-export const Ingles = { name: 'Inglés', args: { value: 'en' } };
+export const Spanish = {};
+export const English = { args: { value: 'en' } };

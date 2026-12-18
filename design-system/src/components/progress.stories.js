@@ -1,7 +1,7 @@
 import { Progress } from './progress.js';
 
 export default {
-  title: 'Componentes/Progreso',
+  title: 'Components/Progress',
   tags: ['autodocs'],
   render: Progress,
   argTypes: { value: { control: { type: 'range', min: 0, max: 10 } } },
@@ -25,6 +25,6 @@ export default {
   },
 };
 
-export const Default = { name: 'Por defecto' };
-export const Empezando = { args: { value: 1 } };
-export const Terminada = { args: { value: 10 } };
+export const Default = {};
+export const Starting = { args: { value: 1 } };
+export const Finished = { args: { value: 10 } };

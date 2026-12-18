@@ -2,7 +2,7 @@ import { TextField, SearchField } from './field.js';
 import { bi } from '../docs/bi.js';
 
 export default {
-  title: 'Componentes/Campo de texto',
+  title: 'Components/Text field',
   tags: ['autodocs'],
   render: TextField,
   args: { label: 'Comentario', hint: '', error: '', placeholder: 'Qué te pareció', value: '', multiline: false, disabled: false },
@@ -35,19 +35,19 @@ export default {
   },
 };
 
-export const Default = { name: 'Por defecto' };
-export const ConAyuda = { name: 'Con ayuda', args: { label: 'La vi en', hint: 'Plataforma y país, por si la viste de viaje', placeholder: 'Netflix, Argentina' },
+export const Default = {};
+export const WithHint = { args: { label: 'La vi en', hint: 'Plataforma y país, por si la viste de viaje', placeholder: 'Netflix, Argentina' },
   parameters: { en: { label: 'Watched on', hint: 'Platform and country, in case you watched it on a trip', placeholder: 'Netflix, Argentina' } },
 };
-export const ConError = { name: 'Con error', args: { label: 'Código de invitación', value: 'RELI-12', error: 'El código tiene 8 caracteres. Revisá que esté completo.' },
+export const WithError = { args: { label: 'Código de invitación', value: 'RELI-12', error: 'El código tiene 8 caracteres. Revisá que esté completo.' },
   parameters: { en: { label: 'Invite code', error: 'The code has 8 characters. Check that it is complete.' } },
 };
-export const TextoLargo = { name: 'Texto largo', args: { multiline: true, value: 'Arranca lenta pero a partir del tercer capítulo no la podés soltar.' },
+export const LongText = { args: { multiline: true, value: 'Arranca lenta pero a partir del tercer capítulo no la podés soltar.' },
   parameters: { en: { value: 'Slow start, but from episode three you cannot put it down.' } },
 };
-export const Deshabilitado = { args: { disabled: true, value: 'Argentina', label: 'País' }, parameters: { en: { label: 'Country' } } };
+export const Disabled = { args: { disabled: true, value: 'Argentina', label: 'País' }, parameters: { en: { label: 'Country' } } };
 
-export const Buscador = {
+export const Search = {
   render: SearchField,
   args: { value: '' },
   argTypes: { label: { control: 'text' }, placeholder: { control: 'text' } },
@@ -56,4 +56,4 @@ export const Buscador = {
           'A form with `role="search"` and a label hidden for screen readers. With text, a clear button shows up.',
         ) } } },
 };
-export const BuscadorConTexto = { name: 'Buscador con texto', render: SearchField, args: { value: 'Severance' } };
+export const SearchWithText = { render: SearchField, args: { value: 'Severance' } };
