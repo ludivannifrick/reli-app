@@ -3,6 +3,7 @@ import React from 'react';
 import { addons } from 'storybook/preview-api';
 import { Title, Primary, Controls, Stories, Markdown, useOf } from '@storybook/addon-docs/blocks';
 import { t } from '../src/i18n.js';
+import { Specs } from '../src/docs/specs.jsx';
 
 // Apply the toolbar's theme and language to <html>. Stories get it from the decorator below;
 // docs pages have no story to decorate, so they listen to the globals on the channel.
@@ -51,44 +52,49 @@ const BilingualDescription = () => {
   );
 };
 
-const DocsPage = () => (
-  <>
-    <Title />
-    <BilingualDescription />
-    <Primary />
-    <Controls />
-    <Stories />
-  </>
-);
+// Components with a specs file get the production page; the rest keep the plain one.
+const DocsPage = () => {
+  const { preparedMeta } = useOf('meta', ['meta']);
+  const hasSpecs = Boolean(preparedMeta.parameters.specs);
+  return (
+    <>
+      <Title />
+      <BilingualDescription />
+      <Primary />
+      <Controls />
+      {hasSpecs ? <Specs /> : <Stories />}
+    </>
+  );
+};
 
 export default {
   globalTypes: {
     theme: {
-      description: 'Tema',
+      description: 'Theme',
       toolbar: {
-        title: 'Tema',
+        title: 'Theme',
         icon: 'contrast',
         items: [
-          { value: 'light', title: 'Pochoclo (claro)' },
-          { value: 'dark', title: 'Función de noche (oscuro)' },
+          { value: 'light', title: 'Pochoclo (light)' },
+          { value: 'dark', title: 'Función de noche (dark)' },
         ],
         dynamicTitle: true,
       },
     },
     locale: {
-      description: 'Idioma',
+      description: 'Language',
       toolbar: {
-        title: 'Idioma',
+        title: 'Language',
         icon: 'globe',
         items: [
-          { value: 'es', title: 'Español' },
           { value: 'en', title: 'English' },
+          { value: 'es', title: 'Español' },
         ],
         dynamicTitle: true,
       },
     },
   },
-  initialGlobals: { theme: 'light', locale: 'es' },
+  initialGlobals: { theme: 'light', locale: 'en' },
   decorators: [
     // Stories keep their demo text in Spanish args; `parameters.en` holds the English overrides.
     (story, { globals, parameters, args }) => {
@@ -103,7 +109,7 @@ export default {
     options: {
       storySort: {
         method: 'alphabetical',
-        order: ['Introducción', 'Fundamentos', ['Principios', 'Color', 'Tipografía', 'Espaciado y forma', 'Movimiento'], 'Accesibilidad', 'Idiomas', 'Componentes', 'Patrones'],
+        order: ['Introduction', 'Production ready', 'Foundations', ['Principles', 'Color', 'Typography', 'Spacing and shape', 'Motion'], 'Accessibility', 'Languages', 'Components', 'Patterns'],
       },
     },
   },

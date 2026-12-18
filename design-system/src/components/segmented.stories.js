@@ -1,7 +1,7 @@
 import { Segmented } from './segmented.js';
 
 export default {
-  title: 'Componentes/Selector segmentado',
+  title: 'Components/Segmented control',
   tags: ['autodocs'],
   render: Segmented,
   args: { label: 'Tipo', options: ['Todo', 'Series', 'Pelis'], value: 'Todo' },
@@ -24,7 +24,7 @@ export default {
   },
 };
 
-export const Default = { name: 'Por defecto' };
-export const Estados = { args: { label: 'Estado', options: ['Quiero verla', 'Viendo', 'Vista'], value: 'Viendo' },
+export const Default = {};
+export const Statuses = { args: { label: 'Estado', options: ['Quiero verla', 'Viendo', 'Vista'], value: 'Viendo' },
   parameters: { en: { label: 'Status', options: ['Want to watch', 'Watching', 'Watched'], value: 'Watching' } },
 };
