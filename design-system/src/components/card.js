@@ -1,12 +1,16 @@
 import { StatusBadge, Scores } from './badge.js';
 import { Progress } from './progress.js';
 
-export const Poster = ({ title, color = '#8E1F2B' }) =>
-  `<div class="r-poster" style="--poster:${color}" aria-hidden="true">${title}</div>`;
+// Poster image when TMDB has one; otherwise the title on a flat fill (a color, or sunken by default).
+export const Poster = ({ title, src, color }) => {
+  const style = src ? `background-image:url('${src}')` : color ? `--poster:${color}` : '';
+  const cls = src ? ' r-poster--img' : color ? '' : ' r-poster--empty';
+  return `<div class="r-poster${cls}"${style ? ` style="${style}"` : ''} aria-hidden="true">${title}</div>`;
+};
 
-export const TitleCard = ({ title, meta, status, imdb, rt, progress, posterColor }) =>
+export const TitleCard = ({ title, meta, status, imdb, rt, progress, poster, posterColor }) =>
   `<article class="r-card">
-  ${Poster({ title, color: posterColor })}
+  ${Poster({ title, src: poster, color: posterColor })}
   <div class="r-card__body">
     <h3 class="r-card__title"><a href="#">${title}</a></h3>
     <p class="r-card__meta">${meta}</p>

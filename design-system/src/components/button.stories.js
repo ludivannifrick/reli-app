@@ -1,9 +1,11 @@
 import { Button, IconButton } from './button.js';
 import { iconNames } from './icons.js';
 import { bi } from '../docs/bi.js';
+import specs from './button.specs.js';
+import { tr } from '../i18n.js';
 
 export default {
-  title: 'Componentes/Botón',
+  title: 'Components/Button',
   tags: ['autodocs'],
   render: Button,
   argTypes: {
@@ -11,64 +13,64 @@ export default {
     size: { control: 'inline-radio', options: ['md', 'lg'] },
     iconName: { control: 'select', options: [undefined, ...iconNames] },
   },
-  args: { label: 'Recomendar', variant: 'primary', size: 'md', full: false, disabled: false, loading: false },
+  args: { label: 'Recommend', variant: 'primary', size: 'md', full: false, disabled: false, loading: false },
   parameters: {
-    en: { label: 'Recommend' },
+    specs,
+    es: { label: 'Recomendar' },
     docs: {
       description: {
-        component: `Dispara una acción. **Un solo primario por pantalla**: es lo primero que tiene que ver el ojo.
-
-| Variante | Uso |
-| --- | --- |
-| \`primary\` | La acción principal: "Recomendar", "Guardar". |
-| \`secondary\` | Acciones de apoyo al lado del primario: "Cancelar". |
-| \`ghost\` | Acciones de bajo peso o que llevan a otro lugar: "Ver todo". |
-
-**Medidas:** 48 px de alto (52 px en \`lg\`), padding horizontal \`--space-5\`, radio \`--radius-md\`, texto 16 px bold.
-
-**Estados:** hover oscurece el fondo; presionado lo oscurece más y escala a 98%; foco con anillo de 3 px; deshabilitado con fondo hundido y borde punteado (el texto sigue legible, no se baja la opacidad); cargando muestra un spinner y \`aria-busy\`.
-
-**Texto:** verbo en infinitivo y tipo oración. "Agregar a mi videoteca", no "AGREGAR".`,
-        componentEn: `Triggers an action. **One primary per screen**: it's the first thing the eye should land on.
-
-| Variant | Use |
-| --- | --- |
-| \`primary\` | The main action: "Recommend", "Save". |
-| \`secondary\` | Supporting actions next to the primary: "Cancel". |
-| \`ghost\` | Low-weight actions or ones that go somewhere else: "See all". |
-
-**Sizes:** 48 px tall (52 px in \`lg\`), horizontal padding \`--space-5\`, radius \`--radius-md\`, 16 px bold text.
-
-**States:** hover darkens the background; pressed darkens it more and scales to 98%; focus with a 3 px ring; disabled with a sunken background and dashed border (text stays readable, no lowered opacity); loading shows a spinner and \`aria-busy\`.
-
-**Copy:** a verb, in sentence case. "Add to my library", not "ADD".`,
+        component: 'Dispara una acción.',
+        componentEn: 'Triggers an action.',
       },
     },
   },
 };
 
-export const Primario = {};
-export const Secundario = { args: { variant: 'secondary', label: 'Cancelar' }, parameters: { en: { label: 'Cancel' } } };
-export const Fantasma = { args: { variant: 'ghost', label: 'Ver todo' }, parameters: { en: { label: 'See all' } } };
-export const ConIcono = { name: 'Con ícono', args: { iconName: 'send' } };
-export const Grande = { args: { size: 'lg', full: true, label: 'Guardar cambios' }, parameters: { en: { label: 'Save changes' } } };
-export const Cargando = { args: { loading: true, label: 'Guardando' }, parameters: { en: { label: 'Saving' } } };
-export const Deshabilitado = { args: { disabled: true } };
+export const Primary = {};
+export const Secondary = { args: { variant: 'secondary', label: 'Cancel' }, parameters: { es: { label: 'Cancelar' } } };
+export const Ghost = { args: { variant: 'ghost', label: 'See all' }, parameters: { es: { label: 'Ver todo' } } };
+export const WithIcon = { args: { iconName: 'send' } };
+export const Large = { args: { size: 'lg', full: true, label: 'Save changes' }, parameters: { es: { label: 'Guardar cambios' } } };
+export const Loading = { args: { loading: true, label: 'Saving' }, parameters: { es: { label: 'Guardando' } } };
+export const Disabled = { args: { disabled: true } };
 
-export const Jerarquia = {
-  name: 'Jerarquía',
-  render: () => `<div style="display:flex;gap:8px;flex-wrap:wrap">${Button({ label: 'Recomendar', iconName: 'send' })}${Button({
-    label: 'Cancelar',
+export const Hierarchy = {
+  render: () => `<div style="display:flex;gap:8px;flex-wrap:wrap">${Button({ label: tr('Recomendar', 'Recommend'), iconName: 'send' })}${Button({
+    label: tr('Cancelar', 'Cancel'),
     variant: 'secondary',
-  })}${Button({ label: 'Ver ficha', variant: 'ghost' })}</div>`,
+  })}${Button({ label: tr('Ver ficha', 'See details'), variant: 'ghost' })}</div>`,
 };
 
-export const SoloIcono = {
-  name: 'Solo ícono',
-  render: () => `<div style="display:flex;gap:8px">${IconButton({ iconName: 'close', label: 'Cerrar' })}${IconButton({
+export const IconOnly = {
+  render: () => `<div style="display:flex;gap:8px">${IconButton({ iconName: 'close', label: tr('Cerrar', 'Close') })}${IconButton({
     iconName: 'filter',
-    label: 'Filtros',
+    label: tr('Filtros', 'Filters'),
     outlined: true,
   })}</div>`,
   parameters: { docs: { description: { story: bi('44 × 44 px. El `label` es obligatorio: es lo que lee el lector de pantalla.', '44 × 44 px. The `label` is required: it is what screen readers read.') } } },
+};
+
+// Edge cases
+export const LongLabel = { args: { label: 'Recommend to a friend', iconName: 'send' }, parameters: { es: { label: 'Recomendar a un amigo' } } };
+export const German = { args: { label: 'Einem Freund empfehlen', iconName: 'send' }, parameters: { es: { label: 'Einem Freund empfehlen' } } };
+export const NarrowScreen = {
+  render: (args) => `<div style="max-width:280px;border:1px dashed var(--color-border);padding:8px">${Button(args)}</div>`,
+  args: { label: 'Send on WhatsApp', size: 'lg', full: true },
+  parameters: { es: { label: 'Mandar por WhatsApp' } },
+};
+
+const row = (label, html) =>
+  `<div style="display:flex;align-items:center;gap:16px"><span style="width:72px;font-size:13px;color:var(--color-text-muted)">${label}</span>${html}</div>`;
+
+export const States = {
+  render: (args) =>
+    `<div style="display:grid;gap:12px">
+      ${row('default', Button(args))}
+      ${row('hover', `<span class="s-hover">${Button(args)}</span>`)}
+      ${row('focus', `<span class="s-focus">${Button(args)}</span>`)}
+      ${row('pressed', `<span class="s-active">${Button(args)}</span>`)}
+      ${row('disabled', Button({ ...args, disabled: true }))}
+      ${row('loading', Button({ ...args, loading: true }))}
+    </div>`,
+  parameters: { pseudo: { hover: ['.s-hover button'], focusVisible: ['.s-focus button'], active: ['.s-active button'] } },
 };
