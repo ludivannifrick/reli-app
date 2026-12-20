@@ -5,9 +5,9 @@ export default {
   tags: ['autodocs'],
   render: Progress,
   argTypes: { value: { control: { type: 'range', min: 0, max: 10 } } },
-  args: { label: 'Temporada 2', value: 5, max: 10 },
+  args: { label: 'Season 2', value: 5, max: 10 },
   parameters: {
-    en: { label: 'Season 2' },
+    es: { label: 'Temporada 2' },
     docs: {
       description: {
         component: `Por dónde vas en una temporada. El número también se escribe ("5 de 10"), la barra es un apoyo visual.

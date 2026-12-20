@@ -10,7 +10,7 @@ export const strings = {
     friends: 'Amigos',
     mainNav: 'Principal',
     search: 'Buscar series y pelis',
-    searchPlaceholder: 'Buscá una serie o peli',
+    searchPlaceholder: '¿Ya la vi? Buscá una serie o peli',
     clearSearch: 'Borrar búsqueda',
     of: 'de',
     episodes: 'episodios',
@@ -27,7 +27,7 @@ export const strings = {
     friends: 'Friends',
     mainNav: 'Main',
     search: 'Search shows and movies',
-    searchPlaceholder: 'Search a show or movie',
+    searchPlaceholder: 'Seen it? Search a show or movie',
     clearSearch: 'Clear search',
     of: 'of',
     episodes: 'episodes',
@@ -35,11 +35,29 @@ export const strings = {
     noRating: 'Not rated',
     language: 'Language',
   },
+  de: {
+    want: 'Will ich sehen',
+    watching: 'Schaue ich',
+    watched: 'Gesehen',
+    library: 'Meine Videothek',
+    forYou: 'Für dich',
+    friends: 'Freunde',
+    mainNav: 'Hauptmenü',
+    search: 'Serien und Filme suchen',
+    searchPlaceholder: 'Schon gesehen? Such eine Serie oder einen Film',
+    clearSearch: 'Suche löschen',
+    of: 'von',
+    episodes: 'Folgen',
+    yourRating: 'Deine Wertung',
+    noRating: 'Keine Wertung',
+    language: 'Sprache',
+  },
 };
 
 export const languages = [
   { code: 'es', short: 'ES', name: 'Español' },
   { code: 'en', short: 'EN', name: 'English' },
+  { code: 'de', short: 'DE', name: 'Deutsch' },
 ];
 
 export const locale = () => {
@@ -51,3 +69,15 @@ export const t = (key) => strings[locale()][key] ?? strings.en[key] ?? key;
 
 // Demo text in docs and stories: picks the Spanish or English version for the active language.
 export const tr = (es, en) => (locale() === 'es' ? es : en);
+
+// Renders with another language for a moment, for stories that show German next to the active language.
+export const inLang = (code, render) => {
+  const html = document.documentElement;
+  const prev = html.lang;
+  html.lang = code;
+  try {
+    return render();
+  } finally {
+    html.lang = prev;
+  }
+};

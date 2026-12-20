@@ -3,6 +3,7 @@ import { Segmented } from '../components/segmented.js';
 import { ChipGroup } from '../components/chip.js';
 import { TitleCard } from '../components/card.js';
 import { BottomNav } from '../components/nav.js';
+import { tr } from '../i18n.js';
 
 export default {
   title: 'Patterns/My library screen',
@@ -19,8 +20,6 @@ export default {
 
 export const Phone = {
   render: () => {
-    const en = document.documentElement.lang === 'en';
-    const tr = (es, eng) => (en ? eng : es);
     const show = tr('Serie', 'Show');
     return `<div style="width:390px;border-radius:32px;overflow:hidden;background:var(--color-bg);box-shadow:var(--shadow-3);display:flex;flex-direction:column">
   <header style="padding:var(--space-5) var(--space-4) var(--space-3);display:flex;flex-direction:column;gap:var(--space-3)">

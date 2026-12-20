@@ -96,10 +96,10 @@ export default {
   },
   initialGlobals: { theme: 'light', locale: 'en' },
   decorators: [
-    // Stories keep their demo text in Spanish args; `parameters.en` holds the English overrides.
+    // Story args are in English; `parameters.es` holds the Spanish overrides for the language switch.
     (story, { globals, parameters, args }) => {
       applyGlobals(globals);
-      return globals.locale === 'en' && parameters.en ? story({ args: { ...args, ...parameters.en } }) : story();
+      return globals.locale === 'es' && parameters.es ? story({ args: { ...args, ...parameters.es } }) : story();
     },
   ],
   parameters: {

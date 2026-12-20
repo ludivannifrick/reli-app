@@ -13,10 +13,10 @@ export default {
     size: { control: 'inline-radio', options: ['md', 'lg'] },
     iconName: { control: 'select', options: [undefined, ...iconNames] },
   },
-  args: { label: 'Recomendar', variant: 'primary', size: 'md', full: false, disabled: false, loading: false },
+  args: { label: 'Recommend', variant: 'primary', size: 'md', full: false, disabled: false, loading: false },
   parameters: {
     specs,
-    en: { label: 'Recommend' },
+    es: { label: 'Recomendar' },
     docs: {
       description: {
         component: 'Dispara una acción.',
@@ -27,11 +27,11 @@ export default {
 };
 
 export const Primary = {};
-export const Secondary = { args: { variant: 'secondary', label: 'Cancelar' }, parameters: { en: { label: 'Cancel' } } };
-export const Ghost = { args: { variant: 'ghost', label: 'Ver todo' }, parameters: { en: { label: 'See all' } } };
+export const Secondary = { args: { variant: 'secondary', label: 'Cancel' }, parameters: { es: { label: 'Cancelar' } } };
+export const Ghost = { args: { variant: 'ghost', label: 'See all' }, parameters: { es: { label: 'Ver todo' } } };
 export const WithIcon = { args: { iconName: 'send' } };
-export const Large = { args: { size: 'lg', full: true, label: 'Guardar cambios' }, parameters: { en: { label: 'Save changes' } } };
-export const Loading = { args: { loading: true, label: 'Guardando' }, parameters: { en: { label: 'Saving' } } };
+export const Large = { args: { size: 'lg', full: true, label: 'Save changes' }, parameters: { es: { label: 'Guardar cambios' } } };
+export const Loading = { args: { loading: true, label: 'Saving' }, parameters: { es: { label: 'Guardando' } } };
 export const Disabled = { args: { disabled: true } };
 
 export const Hierarchy = {
@@ -51,12 +51,12 @@ export const IconOnly = {
 };
 
 // Edge cases
-export const LongLabel = { args: { label: 'Recomendar a un amigo', iconName: 'send' }, parameters: { en: { label: 'Recommend to a friend' } } };
-export const German = { args: { label: 'Einem Freund empfehlen', iconName: 'send' }, parameters: { en: { label: 'Einem Freund empfehlen' } } };
+export const LongLabel = { args: { label: 'Recommend to a friend', iconName: 'send' }, parameters: { es: { label: 'Recomendar a un amigo' } } };
+export const German = { args: { label: 'Einem Freund empfehlen', iconName: 'send' }, parameters: { es: { label: 'Einem Freund empfehlen' } } };
 export const NarrowScreen = {
   render: (args) => `<div style="max-width:280px;border:1px dashed var(--color-border);padding:8px">${Button(args)}</div>`,
-  args: { label: 'Mandar por WhatsApp', size: 'lg', full: true },
-  parameters: { en: { label: 'Send on WhatsApp' } },
+  args: { label: 'Send on WhatsApp', size: 'lg', full: true },
+  parameters: { es: { label: 'Mandar por WhatsApp' } },
 };
 
 const row = (label, html) =>

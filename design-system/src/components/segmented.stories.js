@@ -4,9 +4,9 @@ export default {
   title: 'Components/Segmented control',
   tags: ['autodocs'],
   render: Segmented,
-  args: { label: 'Tipo', options: ['Todo', 'Series', 'Pelis'], value: 'Todo' },
+  args: { label: 'Type', options: ['All', 'Shows', 'Movies'], value: 'All' },
   parameters: {
-    en: { label: 'Type', options: ['All', 'Shows', 'Movies'], value: 'All' },
+    es: { label: 'Tipo', options: ['Todo', 'Series', 'Pelis'], value: 'Todo' },
     docs: {
       description: {
         component: `Elige una vista entre dos a cuatro opciones excluyentes, por ejemplo series o pelis. Cambia lo que se ve, no guarda nada.
@@ -25,6 +25,6 @@ export default {
 };
 
 export const Default = {};
-export const Statuses = { args: { label: 'Estado', options: ['Quiero verla', 'Viendo', 'Vista'], value: 'Viendo' },
-  parameters: { en: { label: 'Status', options: ['Want to watch', 'Watching', 'Watched'], value: 'Watching' } },
+export const Statuses = { args: { label: 'Status', options: ['Want to watch', 'Watching', 'Watched'], value: 'Watching' },
+  parameters: { es: { label: 'Estado', options: ['Quiero verla', 'Viendo', 'Vista'], value: 'Viendo' } },
 };

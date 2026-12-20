@@ -1,4 +1,5 @@
 import { Chip, ChipGroup } from './chip.js';
+import { tr } from '../i18n.js';
 
 export default {
   title: 'Components/Chip',
@@ -31,5 +32,5 @@ export const Off = {};
 export const Selected = { args: { selected: true } };
 export const Group = {
   render: () =>
-    ChipGroup({ label: document.documentElement.lang === 'en' ? 'Platforms' : 'Plataformas', options: ['Netflix', 'Max', 'Disney+', 'Prime Video', 'Apple TV+', 'Mubi'], selected: ['Netflix', 'Mubi'] }),
+    ChipGroup({ label: tr('Plataformas', 'Platforms'), options: ['Netflix', 'Max', 'Disney+', 'Prime Video', 'Apple TV+', 'Mubi'], selected: ['Netflix', 'Mubi'] }),
 };

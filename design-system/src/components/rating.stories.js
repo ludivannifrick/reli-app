@@ -6,10 +6,10 @@ export default {
   tags: ['autodocs'],
   render: Rating,
   argTypes: { emoji: { control: 'inline-radio', options: ['🍿', '🍕', '🧉', '🔥', '⭐'] }, value: { control: { type: 'range', min: 0, max: 5 } } },
-  args: { label: 'Tu puntaje', emoji: '🍿', value: 3 },
+  args: { label: 'Your rating', emoji: '🍿', value: 3 },
   parameters: {
     specs,
-    en: { label: 'Your rating' },
+    es: { label: 'Tu puntaje' },
     docs: {
       description: {
         component: 'Tu puntaje de 1 a 5, con tu emoji.',
@@ -25,7 +25,7 @@ export const ReadOnly = { render: RatingRead, args: { emoji: '🍕', value: 4 } 
 
 // Edge cases
 export const FriendEmoji = { args: { emoji: '🧉', value: 5 } };
-export const German = { args: { label: 'Wertung', value: 2 }, parameters: { en: { label: 'Wertung' } } };
+export const German = { args: { label: 'Wertung', value: 2 }, parameters: { es: { label: 'Wertung' } } };
 
 const box = (label, html) => `<div><p style="margin:0 0 4px;font-size:13px;color:var(--color-text-muted)">${label}</p>${html}</div>`;
 

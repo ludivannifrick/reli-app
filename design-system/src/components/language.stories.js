@@ -5,7 +5,7 @@ export default {
   tags: ['autodocs'],
   render: LanguageSwitch,
   argTypes: { value: { control: 'inline-radio', options: ['es', 'en'] } },
-  args: { value: 'es' },
+  args: { value: 'en' },
   parameters: {
     docs: {
       description: {
@@ -28,5 +28,5 @@ export default {
   },
 };
 
-export const Spanish = {};
-export const English = { args: { value: 'en' } };
+export const English = {};
+export const Spanish = { args: { value: 'es' } };

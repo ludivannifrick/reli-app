@@ -5,9 +5,9 @@ export default {
   title: 'Components/Text field',
   tags: ['autodocs'],
   render: TextField,
-  args: { label: 'Comentario', hint: '', error: '', placeholder: 'Qué te pareció', value: '', multiline: false, disabled: false },
+  args: { label: 'Comment', hint: '', error: '', placeholder: 'What did you think', value: '', multiline: false, disabled: false },
   parameters: {
-    en: { label: 'Comment', placeholder: 'What did you think' },
+    es: { label: 'Comentario', placeholder: 'Qué te pareció' },
     docs: {
       description: {
         component: `Etiqueta arriba, siempre visible. El placeholder es un ejemplo, nunca la etiqueta.
@@ -36,16 +36,16 @@ export default {
 };
 
 export const Default = {};
-export const WithHint = { args: { label: 'La vi en', hint: 'Plataforma y país, por si la viste de viaje', placeholder: 'Netflix, Argentina' },
-  parameters: { en: { label: 'Watched on', hint: 'Platform and country, in case you watched it on a trip', placeholder: 'Netflix, Argentina' } },
+export const WithHint = { args: { label: 'Watched on', hint: 'Platform and country, in case you watched it on a trip', placeholder: 'Netflix, Argentina' },
+  parameters: { es: { label: 'La vi en', hint: 'Plataforma y país, por si la viste de viaje', placeholder: 'Netflix, Argentina' } },
 };
-export const WithError = { args: { label: 'Código de invitación', value: 'RELI-12', error: 'El código tiene 8 caracteres. Revisá que esté completo.' },
-  parameters: { en: { label: 'Invite code', error: 'The code has 8 characters. Check that it is complete.' } },
+export const WithError = { args: { label: 'Invite code', value: 'RELI-12', error: 'The code has 8 characters. Check that it is complete.' },
+  parameters: { es: { label: 'Código de invitación', error: 'El código tiene 8 caracteres. Revisá que esté completo.' } },
 };
-export const LongText = { args: { multiline: true, value: 'Arranca lenta pero a partir del tercer capítulo no la podés soltar.' },
-  parameters: { en: { value: 'Slow start, but from episode three you cannot put it down.' } },
+export const LongText = { args: { multiline: true, value: 'Slow start, but from episode three you cannot put it down.' },
+  parameters: { es: { value: 'Arranca lenta pero a partir del tercer capítulo no la podés soltar.' } },
 };
-export const Disabled = { args: { disabled: true, value: 'Argentina', label: 'País' }, parameters: { en: { label: 'Country' } } };
+export const Disabled = { args: { disabled: true, value: 'Argentina', label: 'Country' }, parameters: { es: { label: 'País' } } };
 
 export const Search = {
   render: SearchField,
