@@ -1,19 +1,19 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="Idiomas" />
+<Meta title="Languages" />
 
 <div className="l-es">
 
 # Idiomas
 
-Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario elige con el [selector de idioma](?path=/docs/componentes-selector-de-idioma--specs).
+Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario elige con el [selector de idioma](?path=/docs/components-language-switch--specs).
 
 ## Cómo funciona
 
 - Los textos fijos de los componentes ("Viendo", "Mi videoteca", "5 de 10") viven en `src/i18n.js`, con una entrada por idioma.
 - La app pone el idioma en `<html lang="es">` o `lang="en"`, y cada componente lo lee de ahí con `t('clave')`.
 - Los datos (títulos, sinopsis, comentarios) no se traducen: vienen de TMDB en el idioma elegido, o como los escribió cada persona.
-- En esta documentación, el selector "Idioma" de la barra de arriba cambia los textos y los componentes. Los nombres del menú de la izquierda quedan en español.
+- En esta documentación, el selector de idioma de la barra de arriba cambia los textos y los componentes. Arranca en inglés y el menú de la izquierda queda en inglés.
 
 ## Reglas para escribir
 
@@ -30,14 +30,14 @@ Reli está en **español** (rioplatense, con voseo) e **inglés**. El usuario el
 
 # Languages
 
-Reli is in **Spanish** (Rioplatense, with voseo) and **English**. People pick with the [language switch](?path=/docs/componentes-selector-de-idioma--specs).
+Reli is in **Spanish** (Rioplatense, with voseo) and **English**. People pick with the [language switch](?path=/docs/components-language-switch--specs).
 
 ## How it works
 
 - Fixed component strings ("Watching", "My library", "5 of 10") live in `src/i18n.js`, with one entry per language.
 - The app sets the language on `<html lang="es">` or `lang="en"`, and every component reads it from there with `t('key')`.
 - Data (titles, synopses, comments) isn't translated: it comes from TMDB in the chosen language, or as each person wrote it.
-- In these docs, the "Idioma" switch in the top bar changes the text and the components. The menu names on the left stay in Spanish.
+- In these docs, the language switch in the top bar changes the text and the components. English is the default, and the menu on the left stays in English.
 
 ## Writing rules
 
