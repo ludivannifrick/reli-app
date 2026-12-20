@@ -15,7 +15,6 @@ export const TitleCard = ({ title, meta, status, imdb, rt, progress, poster, pos
     <h3 class="r-card__title"><a href="#">${title}</a></h3>
     <p class="r-card__meta">${meta}</p>
     ${status ? StatusBadge({ status }) : ''}
-    ${progress ? Progress(progress) : ''}
-    ${imdb || rt ? Scores({ imdb, rt }) : ''}
   </div>
+  ${progress || imdb || rt ? `<div class="r-card__foot">${progress ? Progress(progress) : ''}${imdb || rt ? Scores({ imdb, rt }) : ''}</div>` : ''}
 </article>`;

@@ -20,6 +20,7 @@ export default {
     { part: '.r-card__title', name: { en: 'Title', es: 'Título' }, en: 'The only link. Its area covers the card.', es: 'El único link. Su área cubre la tarjeta.' },
     { part: '.r-card__meta', name: { en: 'Meta', es: 'Datos' }, en: 'Type, year and platform or length.', es: 'Tipo, año y plataforma o duración.' },
     { part: '.r-status', name: { en: 'Status', es: 'Estado' }, en: 'Optional.', es: 'Opcional.' },
+    { part: '.r-card__foot', name: { en: 'Footer', es: 'Pie' }, en: 'Full width, under the poster.', es: 'Ancho completo, debajo del póster.' },
     { part: '.r-progress', name: { en: 'Progress', es: 'Progreso' }, en: 'Only while watching.', es: 'Solo mientras la estás viendo.' },
     { part: '.r-scores', name: { en: 'Scores', es: 'Puntajes' }, en: 'IMDb and Rotten Tomatoes, when there are any.', es: 'IMDb y Rotten Tomatoes, si hay.' },
   ],

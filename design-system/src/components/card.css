@@ -8,12 +8,17 @@
 .r-poster--img { color: transparent; }
 .r-poster--empty { color: var(--color-text); }
 
+/* Poster and title block side by side; progress and scores take the full width below, so no gap opens under the poster. */
 .r-card {
-  position: relative; display: flex; gap: var(--space-3); align-items: flex-start;
+  position: relative; display: grid; grid-template-columns: 64px 1fr; gap: var(--space-3); align-items: start;
   padding: var(--space-3); border-radius: var(--radius-lg);
   background: var(--color-surface); box-shadow: var(--shadow-1);
 }
-.r-card__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.r-card__body { min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.r-card__body .r-status { align-self: flex-start; }
+/* "Want to watch" uses the sunken fill, same as the card on hover: lift it so the pill stays visible. */
+.r-card:hover .r-status--want { background: var(--color-surface); }
+.r-card__foot { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-2); }
 .r-card__title { margin: 0; overflow-wrap: anywhere; font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight); }
 /* The whole card is clickable through the title link, which keeps one tab stop and a clean name. */
 .r-card__title a { color: inherit; text-decoration: none; }
