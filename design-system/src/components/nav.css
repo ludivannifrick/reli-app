@@ -10,7 +10,7 @@
   font-size: var(--font-size-caption); line-height: var(--font-line-height-tight);
 }
 .r-nav a:hover { background: var(--color-surface-sunken); }
-/* Current tab: bold text, darker color and a bar on top. Three cues, not just color. */
+/* Current tab: bold text, darker color and a filled pill behind the icon. Three cues, not just color. */
 .r-nav a[aria-current="page"] { color: var(--color-text); font-weight: var(--font-weight-bold); }
 .r-nav a[aria-current="page"] .r-nav__icon { background: var(--color-accent); color: var(--color-text-on-accent); }
 .r-nav__icon { display: grid; place-items: center; width: 56px; height: 28px; border-radius: var(--radius-pill); transition: background-color var(--motion-duration-base) var(--motion-easing-standard); }

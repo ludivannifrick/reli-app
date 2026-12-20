@@ -1,5 +1,8 @@
 import { TextField, SearchField } from './field.js';
 import { bi } from '../docs/bi.js';
+import { states } from '../docs/demo.js';
+import { tr } from '../i18n.js';
+import specs from './field.specs.js';
 
 export default {
   title: 'Components/Text field',
@@ -8,30 +11,8 @@ export default {
   args: { label: 'Comment', hint: '', error: '', placeholder: 'What did you think', value: '', multiline: false, disabled: false },
   parameters: {
     es: { label: 'Comentario', placeholder: 'Qué te pareció' },
-    docs: {
-      description: {
-        component: `Etiqueta arriba, siempre visible. El placeholder es un ejemplo, nunca la etiqueta.
-
-**Medidas:** 48 px de alto, texto 16 px (evita el zoom en iPhone), borde \`--color-border-control\` de 1.5 px, radio \`--radius-md\`.
-
-**Estados:**
-- *Foco:* anillo de 3 px pegado al borde.
-- *Error:* borde de 2 px en \`--color-danger\`, ícono y mensaje en texto debajo, con \`aria-invalid\` y \`aria-describedby\`.
-- *Deshabilitado:* fondo hundido y borde punteado.
-
-**Texto largo** (\`multiline\`): interlineado 1.65 y redimensionable en vertical.`,
-        componentEn: `Label on top, always visible. The placeholder is an example, never the label.
-
-**Sizes:** 48 px tall, 16 px text (avoids zoom on iPhone), 1.5 px \`--color-border-control\` border, \`--radius-md\` radius.
-
-**States:**
-- *Focus:* 3 px ring hugging the border.
-- *Error:* 2 px border in \`--color-danger\`, icon and text message below, with \`aria-invalid\` and \`aria-describedby\`.
-- *Disabled:* sunken background and dashed border.
-
-**Long text** (\`multiline\`): 1.65 line height and vertically resizable.`,
-      },
-    },
+    specs,
+    docs: { description: { component: 'Campo para escribir, con etiqueta arriba.', componentEn: 'A field to type in, with the label on top.' } },
   },
 };
 
@@ -57,3 +38,22 @@ export const Search = {
         ) } } },
 };
 export const SearchWithText = { render: SearchField, args: { value: 'Severance' } };
+
+// Edge cases
+export const German = { args: { label: 'Gesehen auf', placeholder: 'Netflix, Deutschland' }, parameters: { es: { label: 'Gesehen auf', placeholder: 'Netflix, Deutschland' } } };
+export const LongError = {
+  args: { label: 'Invite code', value: 'RELI-12345', error: 'This link no longer works. Ask whoever invited you for a new one.' },
+  parameters: { es: { label: 'Código de invitación', error: 'Este link ya no sirve. Pedile otro a quien te invitó.' } },
+};
+
+export const States = {
+  render: (args) =>
+    states([
+      ['default', TextField(args)],
+      ['focus', `<div class="s-focus">${TextField(args)}</div>`],
+      ['filled', TextField({ ...args, value: tr('Me encantó el final', 'Loved the ending') })],
+      ['error', TextField({ ...args, value: 'RELI-12', error: tr('El código tiene 8 caracteres.', 'The code has 8 characters.') })],
+      ['disabled', TextField({ ...args, disabled: true, value: 'Argentina' })],
+    ]),
+  parameters: { pseudo: { focusVisible: ['.s-focus .r-input'] } },
+};

@@ -1,4 +1,5 @@
 import { Hero } from './hero.js';
+import specs from './hero.specs.js';
 
 export default {
   title: 'Components/Welcome',
@@ -8,28 +9,8 @@ export default {
   args: { title: 'What are we <em>watching</em> today?', text: 'Your friends left you 3 new recommendations. Reli already made the popcorn.', action: 'Search', rings: true },
   parameters: {
     es: { title: '¿Qué <em>vemos</em> hoy?', text: 'Tus amigos te dejaron 3 recomendaciones nuevas. Reli ya preparó el pochoclo.', action: 'Buscar' },
-    docs: {
-      description: {
-        component: `Bloque de bienvenida, arriba de la pantalla de inicio.
-
-**Título** en Rubik bold con una palabra de acento en color primario (sin itálica). Solo en \`h1\`: es texto grande, donde alcanza un contraste de 3:1.
-
-**Aros:** la clase \`.r-rings\` dibuja dos aros translúcidos en la esquina, con los colores de borde y superficie hundida del tema. Son decorativos y no tapan el texto.
-
-**Tintes:** \`.r-tint--butter\`, \`--red\` y \`--green\` reemplazan los fondos planos por un toque de color. El contraste del texto sobre cada tinte está verificado.
-
-**Reli:** ilustración decorativa (\`alt=""\`), abajo a la derecha.`,
-        componentEn: `Welcome block, at the top of the home screen.
-
-**Title** in bold Rubik with one accent word in the primary color (no italics). Only in \`h1\`: it's large text, where 3:1 contrast is enough.
-
-**Rings:** the \`.r-rings\` class draws two translucent rings in the corner, using the theme's border and sunken surface colors. They are decorative and never cover text.
-
-**Tints:** \`.r-tint--butter\`, \`--red\` and \`--green\` swap flat backgrounds for a touch of color. Text contrast on each tint is checked.
-
-**Reli:** decorative illustration (\`alt=""\`), bottom right.`,
-      },
-    },
+    specs,
+    docs: { description: { component: 'Bienvenida arriba de la pantalla de inicio.', componentEn: 'Welcome block at the top of the home screen.' } },
   },
 };
 
@@ -39,3 +20,10 @@ export const RedTint = { args: { tint: 'red', title: 'Your <em>library</em>', ac
 export const GreenTint = { args: { tint: 'green', rings: false, title: 'You <em>watched</em> it!', text: 'We added it to your library. Want to recommend it to someone?', action: '' },
   parameters: { es: { title: '¡Ya la <em>viste</em>!', text: 'La sumamos a tu videoteca. ¿Se la recomendás a alguien?' } },
 };
+
+// Edge cases
+export const German = {
+  args: { title: 'Was <em>schauen</em> wir heute?', text: 'Deine Freunde haben dir 3 neue Empfehlungen geschickt.', action: 'Suchen' },
+  parameters: { es: { title: 'Was <em>schauen</em> wir heute?', text: 'Deine Freunde haben dir 3 neue Empfehlungen geschickt.', action: 'Suchen' } },
+};
+export const NoAction = { args: { action: '' } };

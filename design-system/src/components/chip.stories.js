@@ -1,5 +1,7 @@
 import { Chip, ChipGroup } from './chip.js';
 import { tr } from '../i18n.js';
+import { states } from '../docs/demo.js';
+import specs from './chip.specs.js';
 
 export default {
   title: 'Components/Chip',
@@ -7,24 +9,8 @@ export default {
   render: Chip,
   args: { label: 'Netflix', selected: false },
   parameters: {
-    docs: {
-      description: {
-        component: `Filtro que se prende y se apaga (género, plataforma). No es una acción: para eso está el botón.
-
-**Medidas:** 36 px de alto con área táctil de 44, radio \`pill\`, texto 14 px, borde \`--color-border-control\` (3:1 o más).
-
-**Seleccionado:** fondo \`--color-surface-selected\`, texto bold y una tilde. Tres señales, no solo color. Usa \`aria-pressed\`.
-
-**Grupo:** siempre dentro de un contenedor con \`role="group"\` y \`aria-label\` que diga qué se filtra. Probá tocarlos.`,
-        componentEn: `A filter that toggles on and off (genre, platform). It isn't an action: that's what buttons are for.
-
-**Sizes:** 36 px tall with a 44 px touch area, \`pill\` radius, 14 px text, \`--color-border-control\` border (3:1 or more).
-
-**Selected:** \`--color-surface-selected\` background, bold text and a check. Three signals, not just color. Uses \`aria-pressed\`.
-
-**Group:** always inside a container with \`role="group"\` and an \`aria-label\` saying what it filters. Try tapping them.`,
-      },
-    },
+    specs,
+    docs: { description: { component: 'Filtro que se prende y se apaga.', componentEn: 'A filter that turns on and off.' } },
   },
 };
 
@@ -33,4 +19,21 @@ export const Selected = { args: { selected: true } };
 export const Group = {
   render: () =>
     ChipGroup({ label: tr('Plataformas', 'Platforms'), options: ['Netflix', 'Max', 'Disney+', 'Prime Video', 'Apple TV+', 'Mubi'], selected: ['Netflix', 'Mubi'] }),
+};
+
+// Edge cases
+export const LongLabel = { args: { label: 'Sci-Fi & Fantasy', selected: true } };
+export const German = {
+  render: () => ChipGroup({ label: 'Genres', options: ['Komödie', 'Dokumentarfilm', 'Science-Fiction & Fantasy', 'Krimi'], selected: ['Dokumentarfilm'] }),
+};
+
+export const States = {
+  render: (args) =>
+    states([
+      ['default', Chip(args)],
+      ['hover', `<span class="s-hover">${Chip(args)}</span>`],
+      ['focus', `<span class="s-focus">${Chip(args)}</span>`],
+      ['selected', Chip({ ...args, selected: true })],
+    ]),
+  parameters: { pseudo: { hover: ['.s-hover .r-chip'], focusVisible: ['.s-focus .r-chip'] } },
 };

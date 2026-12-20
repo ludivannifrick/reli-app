@@ -69,8 +69,8 @@ const Example = ({ kind, item }) => {
   const color = kind === 'do' ? 'var(--color-success)' : 'var(--color-danger)';
   return (
     <div style={{ flex: '1 1 260px', border: `2px solid ${color}`, borderRadius: 12, overflow: 'hidden' }}>
-      <div className="l-es" style={{ padding: 16, background: 'var(--color-bg)' }} dangerouslySetInnerHTML={{ __html: item.html('es') }} />
-      <div className="l-en" style={{ padding: 16, background: 'var(--color-bg)' }} dangerouslySetInnerHTML={{ __html: item.html('en') }} />
+      <div className="l-es docs-story" style={{ padding: 16, background: 'var(--color-bg)' }} dangerouslySetInnerHTML={{ __html: item.html('es') }} />
+      <div className="l-en docs-story" style={{ padding: 16, background: 'var(--color-bg)' }} dangerouslySetInnerHTML={{ __html: item.html('en') }} />
       <div style={{ padding: '8px 16px', borderTop: `2px solid ${color}` }}>
         <b style={{ color }}>{kind === 'do' ? <L es="Sí" en="Do" /> : <L es="No" en="Don't" />}</b>
         <Md text={item} />
