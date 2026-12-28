@@ -12,4 +12,5 @@ export * from './components/empty.js';
 export * from './components/hero.js';
 export * from './components/language.js';
 export * from './components/send.js';
+export * from './components/checkbox.js';
 export * from './i18n.js';

@@ -37,3 +37,14 @@ a { color: var(--color-link); text-underline-offset: 3px; }
 .l-text p, .l-text ul { margin: 0; max-width: 62ch; }
 .l-text ul { padding-left: var(--space-5); }
 [data-lang]:not(.is-active) { display: none; }
+
+/* Computer: hero on the left, form on the right, all in one screen. */
+@media (min-width: 960px) {
+  .l-page { max-width: 1120px; min-height: 100vh; justify-content: center; padding: var(--space-5) var(--space-6); gap: var(--space-4); }
+  .l-main { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: stretch; }
+  .l-main .r-hero { justify-content: center; padding: var(--space-7); }
+  .l-main .r-hero h1 { font-size: 56px; }
+  .l-main .r-hero__art { width: 220px; }
+  .l-form { gap: var(--space-4); padding: var(--space-6); }
+  .l-done { max-width: 560px; width: 100%; margin: 0 auto; }
+}

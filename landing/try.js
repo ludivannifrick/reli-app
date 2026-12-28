@@ -3,7 +3,7 @@
 import { Hero } from '../design-system/src/components/hero.js';
 import { TextField } from '../design-system/src/components/field.js';
 import { ChipGroup } from '../design-system/src/components/chip.js';
-import { Segmented } from '../design-system/src/components/segmented.js';
+import { Checkbox } from '../design-system/src/components/checkbox.js';
 import { Button } from '../design-system/src/components/button.js';
 import { LanguageSwitch } from '../design-system/src/components/language.js';
 import { pickLang, setLang, onLangSwitch } from './lang.js';
@@ -14,7 +14,7 @@ const copy = {
     title: 'Probá <em>Reli</em> antes que nadie',
     intro: 'Guardá lo que ves, mirá el puntaje antes de empezar y recomendá series y pelis a tus amigos. Estamos buscando gente que la pruebe.',
     email: 'Tu mail',
-    emailHint: 'Solo lo usamos para mandarte la invitación y, si marcás que sí, para coordinar una charla.',
+    emailHint: 'Solo lo usamos para mandarte la invitación y, si querés, para coordinar una charla.',
     emailPlaceholder: 'vos@mail.com',
     emailError: 'Revisá el mail, parece que le falta algo.',
     trackers: '¿Qué usás hoy para llevar registro de lo que ves?',
@@ -24,9 +24,8 @@ const copy = {
     countryHint: 'Cambia dónde está cada serie.',
     countryPick: 'Elegí un país',
     countryError: 'Elegí un país.',
-    contact: '¿Te podemos escribir para charlar 15 minutos?',
+    contact: 'Me pueden escribir para charlar 15 minutos',
     contactHint: 'Es opcional y nos ayuda mucho.',
-    yesNo: ['Sí', 'No'],
     submit: 'Anotarme',
     privacy: 'Qué guardamos y cómo borrarlo: <a href="../privacy/">privacidad</a>.',
     doneTitle: '<em>Listo</em>, te anotaste',
@@ -38,7 +37,7 @@ const copy = {
     title: 'Try <em>Reli</em> before anyone else',
     intro: "Keep track of what you watch, check the scores before you start and recommend shows and movies to your friends. We're looking for people to try it.",
     email: 'Your email',
-    emailHint: 'We only use it to send you the invite and, if you say yes, to set up a chat.',
+    emailHint: 'We only use it to send you the invite and, if you like, to set up a chat.',
     emailPlaceholder: 'you@mail.com',
     emailError: "Check your email, something's missing.",
     trackers: 'What do you use today to keep track of what you watch?',
@@ -48,9 +47,8 @@ const copy = {
     countryHint: 'It changes where each show is streaming.',
     countryPick: 'Pick a country',
     countryError: 'Pick a country.',
-    contact: 'Can we write to you for a 15 minute chat?',
+    contact: 'You can write to me for a 15 minute chat',
     contactHint: "It's optional and helps us a lot.",
-    yesNo: ['Yes', 'No'],
     submit: 'Sign me up',
     privacy: 'What we keep and how to delete it: <a href="../privacy/">privacy</a>.',
     doneTitle: "You're <em>in</em>",
@@ -62,7 +60,7 @@ const copy = {
     title: 'Teste <em>Reli</em> vor allen anderen',
     intro: 'Speichere, was du schaust, sieh dir die Bewertungen an, bevor du anfängst, und empfiehl Serien und Filme weiter. Wir suchen Leute, die Reli testen.',
     email: 'Deine E-Mail',
-    emailHint: 'Wir nutzen sie nur für die Einladung und, wenn du Ja sagst, um ein Gespräch zu vereinbaren.',
+    emailHint: 'Wir nutzen sie nur für die Einladung und, wenn du magst, um ein Gespräch zu vereinbaren.',
     emailPlaceholder: 'du@mail.de',
     emailError: 'Prüf deine E-Mail, da fehlt etwas.',
     trackers: 'Womit behältst du heute den Überblick, was du schaust?',
@@ -72,9 +70,8 @@ const copy = {
     countryHint: 'Davon hängt ab, wo welche Serie läuft.',
     countryPick: 'Land wählen',
     countryError: 'Wähl ein Land.',
-    contact: 'Dürfen wir dir für ein Gespräch von 15 Minuten schreiben?',
+    contact: 'Ihr dürft mir für ein Gespräch von 15 Minuten schreiben',
     contactHint: 'Ist freiwillig und hilft uns sehr.',
-    yesNo: ['Ja', 'Nein'],
     submit: 'Eintragen',
     privacy: 'Was wir speichern und wie du es löschst: <a href="../privacy/">Datenschutz</a>.',
     doneTitle: '<em>Fertig</em>, du bist dabei',
@@ -95,7 +92,7 @@ const guessCountry = () => {
 
 const page = document.getElementById('page');
 const openedAt = Date.now();
-const state = { lang: pickLang(), email: '', trackers: [], country: guessCountry(), contact: null, errors: {}, sending: false, failed: false, done: false };
+const state = { lang: pickLang(), email: '', trackers: [], country: guessCountry(), contact: false, errors: {}, sending: false, failed: false, done: false };
 
 const countrySelect = (c) => {
   const names = new Intl.DisplayNames([state.lang], { type: 'region' });
@@ -139,7 +136,6 @@ const render = () => {
   }
 
   const trackers = ChipGroup({ label: c.trackers, options: c.trackerOptions, selected: state.trackers.map((k) => c.trackerOptions[TRACKERS.indexOf(k)]) });
-  const yesNo = Segmented({ label: c.contact, options: c.yesNo, value: state.contact === null ? null : c.yesNo[state.contact ? 0 : 1] });
 
   page.innerHTML = `${top}
 <main class="l-main">
@@ -148,7 +144,7 @@ const render = () => {
     ${TextField({ label: c.email, hint: c.emailHint, placeholder: c.emailPlaceholder, value: escape(state.email), type: 'email', name: 'email', autocomplete: 'email', required: true, error: state.errors.email && c.emailError })}
     ${question(c.trackers, c.trackersHint, 'trackers', trackers)}
     ${countrySelect(c)}
-    ${question(c.contact, c.contactHint, 'contact', yesNo)}
+    ${Checkbox({ label: c.contact, hint: c.contactHint, name: 'contact', checked: state.contact })}
     <div class="l-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
     ${Button({ label: c.submit, size: 'lg', full: true, type: 'submit', loading: state.sending })}
     ${state.failed ? `<p class="r-field__error" role="alert"><span>${c.error}</span></p>` : ''}
@@ -163,6 +159,7 @@ const readForm = () => {
   if (!form) return;
   state.email = form.email.value.trim();
   state.country = form.country.value;
+  state.contact = form.contact.checked;
 };
 
 const submit = async (form) => {
@@ -194,7 +191,7 @@ const submit = async (form) => {
         p_email: state.email,
         p_trackers: state.trackers,
         p_country: state.country,
-        p_can_contact: state.contact === true,
+        p_can_contact: state.contact,
         p_language: state.lang,
       }),
     });
@@ -225,13 +222,6 @@ page.addEventListener('click', (e) => {
     // "Nothing" and the rest can't both be picked.
     state.trackers = on ? (key === 'nothing' ? ['nothing'] : [...state.trackers.filter((k) => k !== 'nothing'), key]) : state.trackers.filter((k) => k !== key);
     page.querySelectorAll('.r-chip').forEach((b) => b.setAttribute('aria-pressed', state.trackers.includes(TRACKERS[options.indexOf(b.textContent.trim())])));
-    return;
-  }
-  const seg = e.target.closest('.r-segmented:not(.r-language) button');
-  if (seg) {
-    const yes = copy[state.lang].yesNo[0] === seg.textContent.trim();
-    state.contact = state.contact === yes ? null : yes;
-    seg.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b === seg && state.contact !== null));
   }
 });
 
