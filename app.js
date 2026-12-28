@@ -709,7 +709,7 @@
     return '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
       '<div class="body"><div class="row-title">' + esc(x.title) + '</div>' +
       '<div class="small">' + esc(meta) + '</div>' +
-      badgeFor(x) + '</div></div></button>';
+      badgeFor(x) + '</div></button>';
   }
 
   // Quick "save for later" toggle next to a card, for titles not started yet.
@@ -873,7 +873,7 @@
         '<div class="pills"><span class="pill">IMDb ' + x.imdb + '</span><span class="pill">RT ' + x.rt + '</span></div>' +
         (r.note ? '<div class="quote">“' + esc(r.note) + '”</div>' : '') +
         (fe && fe.rating ? '<div class="small">' + esc(fr.name) + ' ' + rated(fr.emoji, fe.rating) + '</div>' : '') +
-        badgeFor(x) + '</div></div></button>';
+        badgeFor(x) + '</div></button>';
     }).join('') + '</div>' + suggestView();
   }
 
