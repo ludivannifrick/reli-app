@@ -294,7 +294,8 @@
     list: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>',
     save: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/><path d="M12 7v6M9 10h6"/></svg>',
     saved: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
-    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+    plus: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    chevronDown: '<svg class="disclosure-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'
   };
 
   // Lucide icons for the achievements, same stroke as the rest.
@@ -917,7 +918,7 @@
         '<div class="two"><button class="primary-btn" data-a="acceptreq" data-v="' + r.from_user + '">' + t('accept') + '</button>' +
         '<button class="ghost-btn" data-a="dropreq" data-v="' + r.from_user + '">' + t('reject') + '</button></div></div>';
     }).join('');
-    h += '<details class="add-friend"' + (state.addOpen ? ' open' : '') + '><summary data-a="addtoggle">' + t('addExisting') + '</summary>' +
+    h += '<details class="add-friend"' + (state.addOpen ? ' open' : '') + '><summary data-a="addtoggle"><span>' + t('addExisting') + '</span>' + ICON.chevronDown + '</summary>' +
       '<form class="invite-form" data-form="addfriend"><input class="text-input" name="username" placeholder="' + t('usernameNoAt') + '" autocapitalize="none" required>' +
       '<button class="primary-btn" type="submit"' + (state.busy ? ' disabled' : '') + '>' + t('ask') + '</button></form>' +
       '<div class="small">' + t('requestHint') + '</div>' +
