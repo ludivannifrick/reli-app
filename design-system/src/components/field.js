@@ -4,13 +4,27 @@ import { t } from '../i18n.js';
 
 let n = 0;
 
-export const TextField = ({ label, hint, error, placeholder = '', value = '', multiline = false, disabled = false }) => {
+export const TextField = ({
+  label,
+  hint,
+  error,
+  placeholder = '',
+  value = '',
+  multiline = false,
+  disabled = false,
+  type = 'text',
+  name,
+  autocomplete,
+  required = false,
+}) => {
   const id = `r-field-${++n}`;
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   const attrs = `id="${id}" class="r-input" placeholder="${placeholder}"${described ? ` aria-describedby="${described}"` : ''}${
     error ? ' aria-invalid="true"' : ''
-  }${disabled ? ' disabled' : ''}`;
-  const control = multiline ? `<textarea ${attrs}>${value}</textarea>` : `<input ${attrs} value="${value}">`;
+  }${disabled ? ' disabled' : ''}${name ? ` name="${name}"` : ''}${autocomplete ? ` autocomplete="${autocomplete}"` : ''}${
+    required ? ' required' : ''
+  }`;
+  const control = multiline ? `<textarea ${attrs}>${value}</textarea>` : `<input type="${type}" ${attrs} value="${value}">`;
   return `<div class="r-field">
   <label class="r-field__label" for="${id}">${label}</label>
   ${hint ? `<span class="r-field__hint" id="${id}-hint">${hint}</span>` : ''}
