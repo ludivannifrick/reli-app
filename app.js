@@ -40,7 +40,9 @@
   }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function rep(g, n) { var o = ''; for (var i = 0; i < n; i++) o += g; return o; }
-  function score(glyph, n) { return '<span class="score">' + rep(glyph, n) + '<span class="off">' + rep(glyph, 5 - n) + '</span></span>'; }
+  function score(glyph, n) { return '<span class="score" role="img" aria-label="' + t('outOf5', { n: n }) + '">' + rep(glyph, n) + '<span class="off">' + rep(glyph, 5 - n) + '</span></span>'; }
+  // The same emojis in a line of text, read as "4 of 5" instead of four emojis.
+  function rated(glyph, n) { return '<span role="img" aria-label="' + t('outOf5', { n: n }) + '">' + rep(glyph, n) + '</span>'; }
   function key(type, id) { return type + ':' + id; }
   function keyOf(row) { return key(row.media_type, row.tmdb_id); }
   function friend(id) { return state.people[id] || { name: '?', emoji: '🙂' }; }
@@ -274,6 +276,11 @@
 
   // Lucide icons (lucide.dev, ISC license).
   var ICON = {
+    mini: {
+      check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+      play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3l14 9-14 9V3z"/></svg>',
+      bookmark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>'
+    },
     check: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
     search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A3B0" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     filter: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
@@ -683,22 +690,23 @@
     return h + '</header>';
   }
 
+  // Status badge as in the design system: icon + word, so it reads the same without color.
   function badgeFor(x) {
-    if (x.news) return [newsText(x.news), true];
-    if (x.status === 'watched') return [t('badgeWatched') + (x.verdict ? ' · ' + VERDICT_ICON[x.verdict] : x.rating ? ' · ' + rep(state.me.emoji, x.rating) : ''), true];
-    if (x.status === 'watching') return [t('badgeWatching') + (x.type === 'tv' ? ' · T' + x.season + '·E' + x.ep : ''), true];
-    if (x.status === 'want') return [t('badgeWant'), false];
-    return [t('badgeNone'), false];
+    if (x.news) return badge('news', esc(newsText(x.news)));
+    if (x.status === 'watched') return badge('watched', ICON.mini.check + esc(t('badgeWatched')) + (x.verdict ? ' · ' + VERDICT_ICON[x.verdict] : x.rating ? ' · ' + rated(state.me.emoji, x.rating) : ''));
+    if (x.status === 'watching') return badge('watching', ICON.mini.play + esc(t('badgeWatching') + (x.type === 'tv' ? ' · T' + x.season + '·E' + x.ep : '')));
+    if (x.status === 'want') return badge('', ICON.mini.bookmark + esc(t('badgeWant')));
+    return badge('', esc(t('badgeNone')));
   }
+  function badge(kind, html) { return '<div class="badge' + (kind ? ' badge--' + kind : '') + '">' + html + '</div>'; }
 
   function rowCard(x) {
-    var b = badgeFor(x);
     var meta = [x.kindLabel, x.year].filter(Boolean).join(' · ');
     if (state.titles[x.k].updated_at) meta += ' · IMDb ' + x.imdb + ' · RT ' + x.rt;
     return '<button class="row-card" data-a="open" data-id="' + x.k + '">' + poster(x, 'poster-sm') +
       '<div class="body"><div class="row-title">' + esc(x.title) + '</div>' +
       '<div class="small">' + esc(meta) + '</div>' +
-      '<div class="badge' + (b[1] ? ' on' : '') + '">' + esc(b[0]) + '</div></div></button>';
+      badgeFor(x) + '</div></div></button>';
   }
 
   // Quick "save for later" toggle next to a card, for titles not started yet.
@@ -778,7 +786,7 @@
     if (back.length) {
       h += '<div class="section"><div class="label">' + t('newSeasons') + '</div>' + back.map(function (x) {
         return '<div class="watch-card"><button data-a="open" data-id="' + x.k + '" aria-label="' + t('open', { title: esc(x.title) }) + '" class="bare">' + poster(x, 'poster-sm') + '</button>' +
-          '<div class="body"><div class="row-title">' + esc(x.title) + '</div><div class="badge on">' + esc(newsText(x.news)) + '</div></div>' +
+          '<div class="body"><div class="row-title">' + esc(x.title) + '</div>' + badge('news', esc(newsText(x.news))) + '</div>' +
           (x.news.out ? '<button class="ghost-btn" data-a="resume" data-id="' + x.k + '">' + t('startShort', { n: x.news.season }) + '</button>' : '') + '</div>';
       }).join('') + '</div>';
     }
@@ -797,7 +805,7 @@
           (x.rating ? score(state.me.emoji, x.rating) : '') + '</div></button>';
       }).join('') + '</div>';
     } else h += seen.length ? '<div class="grid">' + seen.map(function (x) {
-      return '<button class="grid-item" data-a="open" data-id="' + x.k + '">' +
+      return '<button class="grid-item" data-a="open" data-id="' + x.k + '" aria-label="' + esc([x.title, x.kindLabel].concat(x.rating ? [t('outOf5', { n: x.rating })] : []).join(', ')) + '">' +
         poster(x, '', { tag: '<span class="tag">' + x.kindLabel + '</span>', text: '<span class="tag">' + x.kindLabel + '</span><span>' + esc(x.title) + '</span>' }) +
         (x.rating ? score(state.me.emoji, x.rating) : '') + '</button>';
     }).join('') + '</div>' : '<div class="empty">' + t('noneWithFilters') + '</div>';
@@ -855,15 +863,14 @@
     return h + recs.map(function (r) {
       var x = view(keyOf(r)), fr = friend(r.from_user);
       var fe = state.friendsEntries.filter(function (e) { return e.user_id === r.from_user && keyOf(e) === x.k; })[0];
-      var b = badgeFor(x);
       return '<button class="rec-card' + (r.seen_at ? '' : ' unread') + '" data-a="open" data-id="' + x.k + '" data-rec="' + r.id + '">' + poster(x) +
         '<div class="body"><div class="why">' + t('recommendedBy', { name: esc(fr.emoji + ' ' + fr.name), ago: ago(r.created_at) }) + '</div>' +
         '<div class="row-title big">' + esc(x.title) + '</div>' +
         '<div class="small">' + esc([x.kindLabel, x.year].concat(x.genres.slice(0, 2)).filter(Boolean).join(' · ')) + '</div>' +
         '<div class="pills"><span class="pill">IMDb ' + x.imdb + '</span><span class="pill">RT ' + x.rt + '</span></div>' +
         (r.note ? '<div class="quote">“' + esc(r.note) + '”</div>' : '') +
-        (fe && fe.rating ? '<div class="small">' + esc(fr.name) + ' ' + rep(fr.emoji, fe.rating) + '</div>' : '') +
-        '<div class="badge' + (b[1] ? ' on' : '') + '">' + esc(b[0]) + '</div></div></button>';
+        (fe && fe.rating ? '<div class="small">' + esc(fr.name) + ' ' + rated(fr.emoji, fe.rating) + '</div>' : '') +
+        badgeFor(x) + '</div></div></button>';
     }).join('') + '</div>' + suggestView();
   }
 
@@ -1000,14 +1007,15 @@
     if (state.friends.length) {
       recBlock += '<div class="field"><button class="' + (saved ? 'primary-btn' : 'ghost-btn') + ' rec-btn" data-a="rec" aria-expanded="' + state.recOpen + '">' + ICON.send + t('recShort') + '</button>';
       if (state.recOpen) {
-        recBlock += '<div class="panel"><div class="label">' + t('recommendTo') + '</div>' +
-          '<div class="chips">' + state.friends.map(function (f) {
+        recBlock += '<div class="panel"><div class="label" aria-hidden="true">' + t('recommendTo') + '</div>' +
+          '<div class="chips" role="group" aria-label="' + t('recommendTo') + '">' + state.friends.map(function (f) {
             var done = sent.indexOf(f.id) >= 0;
-            return '<button class="send-chip' + (done ? ' done' : '') + '" data-a="send" data-v="' + f.id + '"' + (done ? ' disabled' : '') + '>' + esc(f.emoji + ' ' + f.name) + (done ? ' ✓' : '') + '</button>';
+            return '<button class="send-chip' + (done ? ' is-sent' : '') + '" data-a="send" data-v="' + f.id + '"' + (done ? ' aria-disabled="true"' : '') + '>' +
+              (done ? ICON.mini.check : '<span aria-hidden="true">' + esc(f.emoji) + '</span>') + '<span>' + esc(f.name) + '</span></button>';
           }).join('') + '</div>' +
           '<input class="text-input" id="recnote" maxlength="500" placeholder="' + t('noteOptional') + '"></div>';
       }
-      if (sent.length) recBlock += '<div class="note">' + t('youSent', { title: esc(x.title), names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</div>';
+      if (sent.length) recBlock += '<p class="send-done">' + BADGE_ICON.send + '<span>' + t('youSent', { title: '<b>' + esc(x.title) + '</b>', names: sent.map(function (id) { return esc(friend(id).name); }).join(', ') }) + '</span></p>';
       recBlock += '</div>';
     }
     if (saved) h += recBlock;
@@ -1055,7 +1063,7 @@
       }
       h += '<div class="field"><div class="label">' + t('myRating') + '</div><div class="rate">' +
         [1, 2, 3, 4, 5].map(function (n) {
-          return '<button class="' + (n <= x.rating ? 'on' : '') + '" data-a="rate" data-v="' + n + '" aria-label="' + t('rateN', { n: n }) + '">' + esc(state.me.emoji) + '</button>';
+          return '<button class="' + (n <= x.rating ? 'on' : '') + '" data-a="rate" data-v="' + n + '" aria-pressed="' + (n === x.rating) + '" aria-label="' + t('rateN', { n: n }) + '">' + esc(state.me.emoji) + '</button>';
         }).join('') + '</div></div>';
       if (state.friends.length) {
         h += '<div class="field"><div class="label">' + t('watchedWith') + '</div><div class="chips">' + state.friends.map(function (f) {
@@ -1115,6 +1123,10 @@
     var active = document.activeElement;
     var keep = active && active.id && (active.id === 'q' || active.id === 'recnote')
       ? { id: active.id, value: active.value, start: active.selectionStart, end: active.selectionEnd } : null;
+    // Every render replaces the screen, so remember which control had focus to put it back.
+    var again = !keep && active && root.contains(active) && active.dataset && active.dataset.a ? focusKey(active) : null;
+    var wasOpen = render.open;
+    render.open = state.open;
     var html;
     if (onDesktop()) html = desktopView();
     else if (!state.ready) html = '<div class="shell auth"><div class="auth-box">' + brand(true) + '</div></div>';
@@ -1125,7 +1137,7 @@
     else {
       if (state.a2hs == null) state.a2hs = wantsA2hs();
       var body = state.q.trim() ? searchView() : state.tab === 'lib' ? libView() : state.tab === 'rec' ? recView() : friendsView();
-      html = '<div class="shell">' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
+      html = '<div class="shell"' + (state.open ? ' inert' : '') + '>' + header() + '<main class="content">' + body + '</main>' + nav() + '</div>' + (state.open ? detailView() : '');
     }
     if (state.a2hs) html += a2hsView();
     if (state.done) html += '<div class="done" role="status"><div class="done-check">' + ICON.check + '</div><div class="done-text">' + t('doneSeen', { title: esc(state.done) }) + '</div></div>';
@@ -1137,7 +1149,21 @@
         el.value = keep.value; el.focus();
         try { el.setSelectionRange(keep.start, keep.end); } catch (e) { /* noop */ }
       }
+    } else if (state.open && state.open !== wasOpen) {
+      focusFirst('.detail .back');
+    } else if (!state.open && wasOpen) {
+      focusFirst('[data-a="open"][data-id="' + CSS.escape(wasOpen) + '"]');
+    } else if (again) {
+      focusFirst(again);
     }
+  }
+  function focusKey(el) {
+    return ['a', 'v', 'id'].filter(function (d) { return el.dataset[d] != null; })
+      .map(function (d) { return '[data-' + d + '="' + CSS.escape(el.dataset[d]) + '"]'; }).join('');
+  }
+  function focusFirst(sel) {
+    var el = root.querySelector(sel);
+    if (el) el.focus({ preventScroll: true });
   }
 
   // ---------- eventos ----------
@@ -1164,6 +1190,7 @@
   root.addEventListener('click', function (ev) {
     var el = ev.target.closest('[data-a]');
     if (!el || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') return;
+    if (el.getAttribute('aria-disabled') === 'true') return;
     var a = el.dataset.a, v = el.dataset.v, k = el.dataset.id || state.open;
     var x;
     switch (a) {
@@ -1193,7 +1220,7 @@
         });
         return;
       case 'logout': sb.auth.signOut(); return;
-      case 'clearq': state.q = ''; state.results = null; break;
+      case 'clearq': clearSearch(); return;
       case 'open': openTitle(k, el.dataset.rec); return;
       case 'close': closeDetail(); return;
       case 'friend': state.friend = v || null; break;
@@ -1381,8 +1408,17 @@
   });
 
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && state.open) closeDetail();
+    if (ev.key !== 'Escape') return;
+    if (state.open) closeDetail();
+    else if (ev.target.id === 'q' && state.q) { ev.preventDefault(); clearSearch(); }
   });
+  function clearSearch() {
+    var q = document.getElementById('q');
+    if (q) q.value = '';
+    state.q = ''; state.results = null; render();
+    q = document.getElementById('q');
+    if (q) q.focus();
+  }
 
   // Back closes the detail: the phone's back button, the browser's swipe back, or ours.
   function closeDetail() {
