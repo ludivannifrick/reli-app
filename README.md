@@ -13,6 +13,8 @@ Sitio estático (HTML, CSS y JS, sin build) conectado a Supabase:
 - Recomendaciones entre amigos.
 - Interfaz en español e inglés (selector ES/EN), tema claro u oscuro según el sistema, con Reli, el osito, en las pantallas vacías.
 
+Además, `/try` es la página para anotarse como tester (español, inglés y alemán) y `/privacy` explica qué datos guarda. Usan los componentes del design system directo desde `design-system/src` y la fuente Rubik servida desde el sitio, sin Google Fonts.
+
 Los colores, la tipografía (Rubik) y los espacios salen de `tokens.css`, copiado del design system. Los textos de la interfaz están en `i18n.js`.
 
 La configuración de Supabase está en [`supabase/README.md`](supabase/README.md). La URL y la clave pública del proyecto van en `config.js`.

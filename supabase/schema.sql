@@ -492,3 +492,48 @@ grant usage on all sequences in schema public to authenticated;
 grant all on all tables in schema public to service_role;
 grant usage on all sequences in schema public to service_role;
 grant execute on function public.is_friend(uuid) to authenticated;
+
+-- ============================================================
+-- Anotados para probar Reli (landing /try)
+-- ============================================================
+-- La landing solo puede agregar filas con join_testers(). Nadie lee la
+-- tabla desde la web: RLS está prendido y no hay políticas, así que solo
+-- se ve desde el panel de Supabase.
+
+create table if not exists public.tester_signups (
+  id           uuid primary key default gen_random_uuid(),
+  email        citext not null unique
+               check (length(email) <= 254 and email ~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$'),
+  trackers     text[] not null default '{}'
+               check (trackers <@ array['letterboxd', 'notes', 'other_app', 'nothing']),
+  country      text check (country ~ '^[A-Z]{2}$'),
+  can_contact  boolean not null default false,
+  language     text check (language in ('es', 'en', 'de')),
+  created_at   timestamptz not null default now(),
+  invited_at   timestamptz
+);
+
+alter table public.tester_signups enable row level security;
+revoke all on public.tester_signups from public, anon, authenticated;
+grant all on public.tester_signups to service_role;
+
+-- Si el mail ya estaba anotado no hace nada y no avisa, así nadie puede
+-- averiguar quién se anotó probando mails.
+create or replace function public.join_testers(
+  p_email text,
+  p_trackers text[],
+  p_country text,
+  p_can_contact boolean,
+  p_language text
+)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.tester_signups (email, trackers, country, can_contact, language)
+  values (lower(trim(p_email)), coalesce(p_trackers, '{}'), nullif(p_country, ''), coalesce(p_can_contact, false), p_language)
+  on conflict (email) do nothing;
+$$;
+revoke all on function public.join_testers(text, text[], text, boolean, text) from public;
+grant execute on function public.join_testers(text, text[], text, boolean, text) to anon, authenticated;

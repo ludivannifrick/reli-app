@@ -13,6 +13,7 @@ Todo esto entra en el plan Free de Supabase.
 | `titles` | Caché compartida de series y pelis: datos de TMDB, puntaje de IMDb y Rotten Tomatoes, y en qué plataformas está por país. Solo la escribe el servidor. |
 | `entries` | Lo que marcó cada uno: estado (quiero verla, viendo, vista, la dejé), puntaje 1 a 5, temporada y episodio, "La vi en" (plataforma y país), comentario y si es privado. |
 | `recommendations` | "Mirá esta": recomendaciones a amigos, con nota y si ya la vio. |
+| `tester_signups` | Quienes se anotaron para probar Reli desde `/try`: mail, qué usan hoy para llevar registro, país, si aceptan una charla e idioma. La web solo puede agregar filas (con `join_testers`); se leen desde el panel. `invited_at` es para marcar a quién ya invitaste. |
 
 Mis amigos ven mi perfil y lo que marqué (menos lo privado). Nadie más.
 
