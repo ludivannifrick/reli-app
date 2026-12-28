@@ -43,8 +43,9 @@ a { color: var(--color-link); text-underline-offset: 3px; }
   .l-page { max-width: 1120px; min-height: 100vh; justify-content: center; padding: var(--space-5) var(--space-6); gap: var(--space-4); }
   .l-main { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: stretch; }
   .l-main .r-hero { justify-content: center; padding: var(--space-7); }
-  .l-main .r-hero h1 { font-size: 56px; }
-  .l-main .r-hero__art { width: 220px; }
+  .l-main .r-hero h1 { font-size: 56px; max-width: none; }
+  .l-main .r-hero__text { max-width: none; }
+  .l-main .r-hero__art { width: 220px; align-self: center; margin-top: var(--space-4); }
   .l-form { gap: var(--space-4); padding: var(--space-6); }
   .l-done { max-width: 560px; width: 100%; margin: 0 auto; }
 }
