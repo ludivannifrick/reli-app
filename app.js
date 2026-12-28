@@ -211,8 +211,8 @@
   }
   // Reli peeking over a card, with a line in its cream speech bubble.
   function reliSays(voice, text, art) {
-    return '<section class="empty r-rings"><img class="reli-art" src="' + ART + (art || 'reli-hiding.webp') + '" alt="">' +
-      '<p class="voice">' + esc(voice) + '</p>' + (text ? '<p class="empty-text">' + esc(text) + '</p>' : '') + '</section>';
+    return '<section class="empty r-rings"><p class="voice">' + esc(voice) + '</p>' +
+      '<img class="reli-art" src="' + ART + (art || 'reli-hiding.webp') + '" alt="">' + (text ? '<p class="empty-text">' + esc(text) + '</p>' : '') + '</section>';
   }
   function langSwitch() {
     return '<div class="segmented lang" role="group" aria-label="' + t('language') + '">' + I.languages.map(function (l) {
@@ -267,8 +267,9 @@
     var steps = isIOS ? [t('a2hsIos1', { icon: shareIcon }), t('a2hsIos2'), t('a2hs3')]
       : [t('a2hsAndroid1', { icon: menuIcon }), t('a2hsAndroid2'), t('a2hs3')];
     return '<div class="sheet-backdrop"><section class="sheet r-rings" role="dialog" aria-modal="true" aria-labelledby="a2hs-title">' +
+      '<p class="voice">' + t('a2hsVoice') + '</p>' +
       '<img class="reli-art" src="' + ART + 'reli-phone.webp" alt="">' +
-      '<p class="voice">' + t('a2hsVoice') + '</p><h2 id="a2hs-title">' + t('a2hsTitle') + '</h2>' +
+      '<h2 id="a2hs-title">' + t('a2hsTitle') + '</h2>' +
       (installEvent ? '<button class="primary-btn" data-a="install">' + t('a2hsInstall') + '</button>' :
         '<ol class="steps-list">' + steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>') +
       '<button class="ghost-btn" data-a="a2hsclose">' + t('a2hsLater') + '</button></section></div>';
@@ -426,8 +427,8 @@
   function loginView() {
     return '<div class="shell auth"><div class="auth-box">' +
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
-      '<section class="auth-hero r-rings"><img class="reli-art" src="' + ART + 'reli-popcorn.webp" alt="">' +
-      '<p class="voice">' + t('loginVoice') + '</p>' +
+      '<section class="auth-hero r-rings"><p class="voice">' + t('loginVoice') + '</p>' +
+      '<img class="reli-art" src="' + ART + 'reli-popcorn.webp" alt="">' +
       '<p class="sub">' + t('tagline') + '</p></section>' +
       '<form class="auth-form" data-form="login">' +
       '<label class="field"><span class="small">' + t('email') + '</span><input class="text-input" type="email" name="email" autocomplete="email" required value="' + esc(state.draft.email || '') + '"></label>' +
@@ -447,8 +448,9 @@
         '<button class="ghost-btn" data-a="gologin">' + t('haveAccount') + '</button></div></div>';
     }
     return h + '<section class="auth-hero r-rings"><h1>' + esc(t('invitedBy', { name: info.inviter_emoji + ' ' + info.inviter_name })) + '</h1>' +
+      '<p class="voice">' + t('signupVoice') + '</p>' +
       '<img class="reli-art" src="' + ART + 'reli-mate.webp" alt="">' +
-      '<p class="voice">' + t('signupVoice') + '</p><p class="sub">' + t('signupSub') + '</p></section>' +
+      '<p class="sub">' + t('signupSub') + '</p></section>' +
       '<form class="auth-form" data-form="signup">' +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" autocomplete="given-name" required value="' + esc(d.name || '') + '"></label>' +
       '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" autocapitalize="none" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username || '') + '"></label>' +
@@ -463,8 +465,9 @@
     var me = state.me, d = state.draft;
     return '<div class="shell auth"><div class="auth-box">' +
       '<div class="auth-top">' + brand(true) + langSwitch() + '</div>' +
-      '<section class="auth-hero r-rings"><h1>' + t('welcome') + '</h1><img class="reli-art" src="' + ART + 'reli-hiding.webp" alt="">' +
-      '<p class="voice">' + t('welcomeVoice') + '</p><p class="sub">' + t('completeProfile') + '</p></section>' +
+      '<section class="auth-hero r-rings"><h1>' + t('welcome') + '</h1><p class="voice">' + t('welcomeVoice') + '</p>' +
+      '<img class="reli-art" src="' + ART + 'reli-hiding.webp" alt="">' +
+      '<p class="sub">' + t('completeProfile') + '</p></section>' +
       '<form class="auth-form" data-form="onboard">' +
       '<label class="field"><span class="small">' + t('yourName') + '</span><input class="text-input" name="name" maxlength="40" required value="' + esc(d.name != null ? d.name : me.name) + '"></label>' +
       '<label class="field"><span class="small">' + t('username') + '</span><input class="text-input" name="username" pattern="[a-z0-9_]{3,20}" maxlength="20" required placeholder="' + t('usernameHint') + '" value="' + esc(d.username != null ? d.username : me.username || '') + '"></label>' +

@@ -8,13 +8,13 @@
 
 /* Reli's voice: same font as the UI. The bubble shape, the cream fill and the words carry the personality. */
 .r-voice {
-  position: relative; align-self: center; max-width: 32ch; margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3);
+  position: relative; align-self: center; max-width: 32ch; margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg); text-align: center;
   background: var(--color-accent); color: var(--color-text-on-accent);
   font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight);
 }
-/* Tail pointing up at Reli, who always sits centered above the bubble. */
+/* Reli talks from below: the bubble sits centered above the bear, tail pointing down at it. */
 .r-voice::after {
-  content: ''; position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
-  border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-accent);
+  content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
+  border: 10px solid transparent; border-bottom: 0; border-top-color: var(--color-accent);
 }
