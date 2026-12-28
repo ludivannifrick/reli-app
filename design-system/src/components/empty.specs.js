@@ -11,7 +11,7 @@ export default {
   dontUse: { en: 'For an error. Write it next to where it happened.', es: 'Para un error. Escribilo al lado de donde pasó.' },
   anatomy: [
     { part: 'img', name: { en: 'Reli', es: 'Reli' }, en: 'Decorative, centered.', es: 'Decorativo, centrado.' },
-    { part: '.r-voice', name: { en: 'Bubble', es: 'Burbuja' }, en: 'Optional. Reli\'s voice, tail up.', es: 'Opcional. La voz de Reli, con la cola hacia arriba.' },
+    { part: '.r-voice', name: { en: 'Bubble', es: 'Burbuja' }, en: 'Optional. Reli\'s voice, above the bear, tail down.', es: 'Opcional. La voz de Reli, arriba del oso, con la cola hacia abajo.' },
     { part: '.r-empty__title', name: { en: 'Title', es: 'Título' }, en: 'What\'s going on.', es: 'Qué pasa.' },
     { part: '.r-empty__text', name: { en: 'Text', es: 'Texto' }, en: 'What to do.', es: 'Qué hacer.' },
     { part: '.r-button', name: { en: 'Action', es: 'Acción' }, en: 'Optional. The next step.', es: 'Opcional. El paso siguiente.' },

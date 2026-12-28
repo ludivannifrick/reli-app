@@ -23,7 +23,7 @@ body { font-family: var(--font-family-base); font-size: var(--font-size-small); 
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 b, strong { font-weight: var(--font-weight-bold); }
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.8; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 :focus-visible { outline: var(--border-focus) solid var(--color-focus); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .noscroll { scrollbar-width: none; }
@@ -47,13 +47,16 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 
 /* ---------- la voz de Reli ---------- */
 .voice {
-  position: relative; align-self: center; max-width: 32ch; margin: 10px 0 0; padding: var(--space-2) var(--space-3);
+  position: relative; align-self: center; max-width: 32ch; margin: 0 0 10px; padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-lg); text-align: center;
   background: var(--color-accent); color: var(--color-text-on-accent);
   font-size: var(--font-size-title-sm); font-weight: var(--font-weight-bold); line-height: var(--font-line-height-tight);
 }
-/* Tail pointing up at Reli, who always sits centered above the bubble. */
-.voice::after { content: ''; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); border: 10px solid transparent; border-top: 0; border-bottom-color: var(--color-accent); }
+/* Reli talks from below: the bubble sits centered above the bear, tail pointing down at it. */
+.voice::after { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 10px solid transparent; border-bottom: 0; border-top-color: var(--color-accent); }
+/* On the computer the bear sits beside the card, so the bubble has no tail. */
+.desktop-card .voice { margin: 0; }
+.desktop-card .voice::after { display: none; }
 .reli-art { display: block; height: auto; }
 
 /* ---------- estructura ---------- */
@@ -73,21 +76,24 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; font-size: var(--font-size-body); }
 .search:focus-within { outline: var(--border-focus) solid var(--color-focus); outline-offset: 2px; }
 .search input::-webkit-search-cancel-button { display: none; }
-.icon-btn { width: 36px; height: 36px; border: none; background: transparent; color: var(--muted); font-size: 20px; padding: 0; }
+.icon-btn { width: var(--size-touch); height: var(--size-touch); margin-right: -10px; border: none; background: transparent; color: var(--muted); font-size: 20px; padding: 0; }
 
 .toolbar { display: flex; gap: 8px; align-items: center; }
 .segmented { display: flex; flex: 1; background: var(--sunken); border-radius: var(--radius-md); padding: 3px; gap: 2px; }
-.segmented button { flex: 1; min-height: 38px; border: none; border-radius: 9px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); background: transparent; color: var(--muted); }
+.segmented button { position: relative; flex: 1; min-height: 38px; border: none; border-radius: 9px; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); background: transparent; color: var(--muted); }
 .segmented button[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); }
 .segmented.lang { flex: none; align-self: flex-start; }
-.segmented.lang button { min-width: 44px; min-height: 36px; }
+.segmented.lang button { min-width: 44px; min-height: 38px; }
+/* Segments and chips look smaller, but the tap area reaches 44px, as in the design system. */
+.segmented button::after, .chip::after { content: ''; position: absolute; inset: -3px 0; }
+.chip::after { inset: -4px 0; }
 .filters-btn { height: 44px; padding: 0 14px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); background: var(--surface); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); display: flex; align-items: center; gap: 6px; }
 .filters-btn.on { border-color: var(--accent); background: var(--color-tint-red); }
 
 .panel { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); }
 .label { font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: var(--border-width) solid var(--line-2); font-size: var(--font-size-caption); background: transparent; }
+.chip { position: relative; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: var(--border-width) solid var(--line-2); font-size: var(--font-size-caption); background: transparent; }
 .chip[aria-pressed="true"] { background: var(--selected); color: var(--on-selected); border-color: var(--selected); }
 
 .content { flex: 1; padding: 4px 16px 110px; display: flex; flex-direction: column; gap: 20px; }
@@ -104,7 +110,7 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 
 /* ---------- pósters y tarjetas ---------- */
 .poster { border-radius: var(--radius-sm); display: flex; flex-direction: column; justify-content: space-between; padding: 8px; font-weight: var(--font-weight-bold); line-height: 1.05; color: var(--text); flex-shrink: 0; background-color: var(--sunken); background-size: cover; background-position: center; }
-.poster .tag { align-self: flex-start; font-size: 10px; font-weight: var(--font-weight-bold); padding: 2px 6px; border-radius: 6px; background: #3a2a22b3; color: #f5ede0; }
+.poster .tag { align-self: flex-start; font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); padding: 2px 6px; border-radius: 6px; background: #3a2a22b3; color: #f5ede0; }
 .poster.has-img { color: transparent; }
 .poster-sm { width: 52px; height: 76px; font-size: 10px; justify-content: flex-end; padding: 6px; }
 .poster.swatch { width: 44px; height: 64px; padding: 0; border-radius: 6px; }
@@ -119,8 +125,11 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .row-card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .row-title { font-weight: var(--font-weight-bold); font-size: var(--font-size-body); line-height: var(--font-line-height-tight); }
 .row-title.big { font-size: var(--font-size-title-sm); }
-.badge { align-self: flex-start; margin-top: 2px; padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); background: var(--sunken); color: var(--text); }
-.badge.on { background: var(--color-tint-green); color: var(--color-success); }
+.badge { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; margin-top: 2px; padding: 4px 10px; border-radius: var(--radius-pill); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); background: var(--sunken); color: var(--text); }
+.badge svg { flex: none; }
+.badge--watching { background: var(--color-accent); color: var(--color-text-on-accent); }
+.badge--watched { background: var(--selected); color: var(--on-selected); }
+.badge--news { background: var(--color-tint-red); color: var(--text); }
 
 .watch-card { display: flex; gap: 12px; align-items: center; padding: 10px; border-radius: var(--radius-lg); background: var(--color-tint-butter); }
 .watch-card .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -172,7 +181,7 @@ h1 em, h2 em { font-style: normal; color: var(--accent); }
 .detail-top .poster { width: 112px; height: 164px; border: 3px solid var(--surface); font-size: 16px; justify-content: flex-end; padding: 10px; border-radius: var(--radius-md); box-shadow: var(--shadow-2); }
 .detail-top h2 { font-size: var(--font-size-title); line-height: 1.1; }
 .rating-box { padding: 6px 10px; border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-1); display: flex; flex-direction: column; line-height: 1.2; }
-.rating-box span:first-child { font-size: 11px; color: var(--muted); }
+.rating-box span:first-child { font-size: var(--font-size-caption); color: var(--muted); }
 .rating-box span:last-child { font-size: var(--font-size-body); font-weight: var(--font-weight-bold); }
 .status-row { display: flex; gap: 6px; }
 .status-row button { flex: 1; min-height: 44px; border-radius: var(--radius-md); border: var(--border-width) solid var(--line-2); font-size: var(--font-size-small); font-weight: var(--font-weight-bold); background: transparent; }
@@ -203,10 +212,12 @@ textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line
 .primary-btn:hover { background: var(--color-primary-hover); }
 .primary-btn:active { background: var(--color-primary-pressed); }
 .primary-btn:disabled { opacity: 0.6; }
-.send-chip { min-height: 44px; padding: 0 14px; border-radius: var(--radius-pill); border: var(--border-width) solid var(--line-2); background: transparent; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
-.send-chip.done { background: var(--color-tint-green); color: var(--color-success); border-color: transparent; }
-.note { font-size: var(--font-size-small); color: var(--color-success); font-weight: var(--font-weight-bold); }
-.footer-note { font-size: 11px; color: var(--muted); text-align: center; padding-top: 8px; }
+.send-chip { display: inline-flex; align-items: center; gap: 8px; min-height: var(--size-touch); padding: 0 14px; border-radius: var(--radius-pill); border: var(--border-width) solid var(--line-2); background: transparent; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
+.send-chip.is-sent { background: var(--color-accent); color: var(--color-text-on-accent); border-color: var(--color-accent); cursor: default; }
+/* Sent: one line that says who got it, with the paper plane. */
+.send-done { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: var(--font-size-small); color: var(--text); }
+.send-done svg { flex: none; width: 18px; height: 18px; margin-top: 1px; color: var(--accent); }
+.footer-note { font-size: var(--font-size-caption); color: var(--muted); text-align: center; padding-top: 8px; }
 .bare { border: none; padding: 0; background: none; }
 
 /* ---------- entrada ---------- */
@@ -226,7 +237,8 @@ textarea { padding: 12px; height: auto; resize: vertical; min-height: 72px; line
 .invite-form { display: flex; gap: 8px; }
 .invite-form .primary-btn { width: auto; min-height: var(--size-control); padding: 0 18px; }
 .invite-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: var(--font-size-small); }
-.link-btn { border: none; background: none; padding: 0; color: var(--color-link); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); text-decoration: underline; }
+.link-btn { position: relative; border: none; background: none; padding: 0; color: var(--color-link); font-size: var(--font-size-caption); font-weight: var(--font-weight-bold); text-decoration: underline; }
+.link-btn::after { content: ''; position: absolute; inset: -12px -6px; }
 .request { gap: 12px; }
 .add-friend { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-1); }
 .add-friend summary { cursor: pointer; font-size: var(--font-size-small); font-weight: var(--font-weight-bold); }
@@ -312,7 +324,7 @@ select {
 
 /* Videoteca: grid or list */
 .segmented.layout { flex: none; }
-.segmented.layout button { min-width: 40px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+.segmented.layout button { min-width: 44px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; }
 .list { display: flex; flex-direction: column; gap: 8px; }
 
 /* Detail: synopsis and people under the poster */
